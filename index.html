@@ -13,16 +13,16 @@
   <!-- TELA 1: MENU INICIAL -->
   <section id="screen-menu" class="screen active">
     <header class="hero">
-      <span class="badge">TREINAMENTO TÁTICO • MODO SANDBOX</span>
-      <h1>Salvamento Veicular Sim</h1>
-      <p>Tomada de decisão sem ordem pré-definida, consequências reais e avaliação rigorosa de 0 a 1000 pontos.</p>
+      <span class="badge">CORPO DE BOMBEIROS • TREINAMENTO TÁTICO</span>
+      <h1>ABTR Extrication Sim</h1>
+      <p>Simulador doutrinário em modo sandbox livre: tome decisões sob pressão, gerencie a guarnição e receba auditoria técnica rigorosa de 0 a 1000 pontos.</p>
     </header>
 
     <div id="scenario-list" class="grid-cards"></div>
 
     <div class="menu-actions">
       <button id="btn-open-quiz" type="button" class="btn btn-secondary">
-        Banco de Questões (Básico ao Especialista)
+        Banco de Questões Doutrinárias (24 Questões)
       </button>
     </div>
   </section>
@@ -32,7 +32,7 @@
     <header class="sim-header">
       <div class="sim-title-group">
         <strong id="sim-scenario-title">Cenário</strong>
-        <span id="sim-clock">00:00</span>
+        <span id="sim-clock" class="clock-pill">00:00</span>
       </div>
 
       <div class="sim-vitals">
@@ -42,7 +42,9 @@
       </div>
 
       <div class="sim-controls">
-        <button id="btn-speed" type="button" class="btn-chip">1x</button>
+        <button id="btn-sound" type="button" class="btn-chip" title="Som">Som: ON</button>
+        <button id="btn-speed" type="button" class="btn-chip" title="Velocidade">1x</button>
+        <button id="btn-switch-scenario" type="button" class="btn-chip">Cenários</button>
         <button id="btn-reset" type="button" class="btn-chip">Reiniciar</button>
         <button id="btn-exit" type="button" class="btn-chip btn-danger">Sair</button>
       </div>
@@ -53,59 +55,76 @@
     <div class="stage-area">
       <div id="alert-toast" class="alert-toast hidden"></div>
 
-      <svg id="scene-svg" viewBox="0 0 800 420" class="scene-svg" aria-label="Mapa tático da ocorrência">
-        <!-- Via -->
-        <rect x="0" y="0" width="800" height="420" fill="#18202c" />
-        <line x1="0" y1="210" x2="800" y2="210" stroke="#475569" stroke-width="4" stroke-dasharray="18 14" />
+      <svg id="scene-svg" viewBox="0 0 820 430" class="scene-svg" aria-label="Mapa tático da ocorrência">
+        <!-- Rodovia -->
+        <rect x="0" y="0" width="820" height="430" fill="#141c27" />
+        <rect x="0" y="45" width="820" height="340" fill="#1b2533" />
+        <line x1="0" y1="215" x2="820" y2="215" stroke="#64748b" stroke-width="4" stroke-dasharray="20 16" />
 
-        <!-- Zonas interativas -->
-        <g id="zone-scene" class="zone-target" data-zone="scene">
-          <rect x="35" y="35" width="730" height="350" rx="18" fill="transparent" stroke="#38bdf8" stroke-opacity="0.35" stroke-dasharray="8 8" stroke-width="2" />
-          <text x="52" y="60" fill="#94a3b8" font-size="13" font-weight="700">CENA / PERÍMETRO</text>
+        <!-- Viatura ABTR estacionada em posição defensiva -->
+        <g transform="translate(36, 130)">
+          <rect x="0" y="0" width="135" height="62" rx="10" fill="#dc2626" stroke="#fca5a5" stroke-width="2" />
+          <rect x="92" y="8" width="34" height="46" rx="6" fill="#0f172a" />
+          <circle id="abtr-beacon-1" cx="85" cy="14" r="5" fill="#ef4444" />
+          <circle id="abtr-beacon-2" cx="85" cy="48" r="5" fill="#38bdf8" />
+          <text x="46" y="35" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">ABTR-04</text>
         </g>
 
-        <!-- Veículo central -->
-        <g id="vehicle-group" transform="translate(260, 120)">
-          <rect id="veh-body" x="0" y="0" width="280" height="180" rx="22" fill="#334155" stroke="#cbd5e1" stroke-width="3" />
-          <rect x="42" y="22" width="196" height="136" rx="12" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+        <!-- Zona: Cena / Perímetro -->
+        <g id="zone-scene" class="zone-target" data-zone="scene">
+          <rect x="195" y="32" width="595" height="366" rx="18" fill="transparent" stroke="#38bdf8" stroke-opacity="0.35" stroke-dasharray="8 8" stroke-width="2" />
+          <text x="214" y="56" fill="#94a3b8" font-size="12" font-weight="700">CENA / PERÍMETRO / PREVENÇÃO</text>
+        </g>
 
-          <!-- Capô -->
-          <g class="zone-target" data-zone="hood">
-            <rect x="205" y="16" width="66" height="148" rx="10" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="2" />
-            <text x="238" y="94" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">CAPÔ</text>
-          </g>
-
-          <!-- Portas / Colunas -->
-          <g class="zone-target" data-zone="structure">
-            <rect x="75" y="8" width="115" height="22" rx="6" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2" />
-            <text x="132" y="23" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="700">ESTRUTURA / PORTAS</text>
-
-            <rect x="75" y="150" width="115" height="22" rx="6" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2" />
-            <text x="132" y="165" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="700">ESTRUTURA / PORTAS</text>
-          </g>
+        <!-- Veículo Acidentado -->
+        <g id="vehicle-group" transform="translate(335, 115)">
+          <rect id="veh-body" x="0" y="0" width="320" height="200" rx="24" fill="#334155" stroke="#e2e8f0" stroke-width="3" />
+          <rect x="46" y="24" width="228" height="152" rx="14" fill="#0f172a" stroke="#64748b" stroke-width="2" />
 
           <!-- Chassi / Estabilização -->
           <g class="zone-target" data-zone="chassis">
-            <rect x="18" y="45" width="38" height="90" rx="8" fill="#22c55e" fill-opacity="0.16" stroke="#22c55e" stroke-width="2" />
-            <text x="37" y="94" text-anchor="middle" fill="#bbf7d0" font-size="11" font-weight="700">BASE</text>
+            <rect x="14" y="34" width="36" height="132" rx="8" fill="#22c55e" fill-opacity="0.16" stroke="#22c55e" stroke-width="2" />
+            <text x="32" y="104" text-anchor="middle" fill="#bbf7d0" font-size="11" font-weight="700">BASE</text>
+          </g>
+
+          <!-- Capô / Energia -->
+          <g class="zone-target" data-zone="hood">
+            <rect x="242" y="18" width="68" height="164" rx="10" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" stroke-width="2" />
+            <text x="276" y="104" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">CAPÔ</text>
+          </g>
+
+          <!-- Vidros -->
+          <g class="zone-target" data-zone="glass">
+            <rect x="206" y="28" width="28" height="144" rx="6" fill="#38bdf8" fill-opacity="0.18" stroke="#7dd3fc" stroke-width="2" />
+            <text x="220" y="104" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700" transform="rotate(-90 220 104)">VIDROS</text>
+          </g>
+
+          <!-- Portas / Colunas / Teto / Painel -->
+          <g class="zone-target" data-zone="structure">
+            <rect x="74" y="6" width="132" height="22" rx="6" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="2" />
+            <text x="140" y="21" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="700">PORTAS / COLUNAS</text>
+
+            <rect x="74" y="172" width="132" height="22" rx="6" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="2" />
+            <text x="140" y="187" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="700">TETO / PAINEL</text>
           </g>
 
           <!-- Vítima -->
           <g class="zone-target" data-zone="victim">
-            <circle cx="135" cy="90" r="26" fill="#ef4444" fill-opacity="0.28" stroke="#f87171" stroke-width="2.5" />
-            <text x="135" y="94" text-anchor="middle" fill="#fecaca" font-size="12" font-weight="800">VÍTIMA</text>
+            <circle cx="145" cy="100" r="30" fill="#ef4444" fill-opacity="0.28" stroke="#f87171" stroke-width="2.5" />
+            <text x="145" y="104" text-anchor="middle" fill="#fecaca" font-size="12" font-weight="800">VÍTIMA</text>
           </g>
         </g>
 
-        <!-- Camada de efeitos visuais -->
+        <!-- Camada de efeitos dinâmicos -->
         <g id="effects-layer"></g>
       </svg>
 
       <div class="zone-pills">
-        <button type="button" class="zone-pill" data-zone="scene">Cena</button>
+        <button type="button" class="zone-pill" data-zone="scene">Cena / Riscos</button>
         <button type="button" class="zone-pill" data-zone="chassis">Estabilização</button>
         <button type="button" class="zone-pill" data-zone="hood">Capô / Energia</button>
-        <button type="button" class="zone-pill" data-zone="structure">Portas / Colunas</button>
+        <button type="button" class="zone-pill" data-zone="glass">Vidros</button>
+        <button type="button" class="zone-pill" data-zone="structure">Estrutura / Corte</button>
         <button type="button" class="zone-pill" data-zone="victim">Vítima / Extração</button>
       </div>
     </div>
@@ -120,16 +139,32 @@
     </aside>
   </section>
 
+  <!-- MODAL SELETOR RÁPIDO DE CENÁRIOS -->
+  <div id="modal-scenarios" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong>Trocar Ocorrência</strong>
+        <button id="btn-close-modal" type="button" class="btn-chip">Fechar</button>
+      </div>
+      <div id="modal-scenario-list" class="modal-list"></div>
+    </div>
+  </div>
+
   <!-- TELA 3: DEBRIEFING FINAL -->
   <section id="screen-debrief" class="screen">
     <div class="debrief-card">
-      <span class="badge">AUDITORIA DOUTRINÁRIA</span>
+      <span class="badge">AUDITORIA DOUTRINÁRIA RIGOROSA</span>
       <h2 id="debrief-score">0 / 1000 pts</h2>
       <p id="debrief-rank">Classificação: --</p>
 
       <div id="debrief-pillars" class="pillars-grid"></div>
 
-      <h3>Ocorrências e Infrações Registradas</h3>
+      <div id="debrief-omissions-box" class="omissions-box hidden">
+        <h3>Etapas Obrigatórias Omitidas</h3>
+        <ul id="debrief-omissions" class="log-list"></ul>
+      </div>
+
+      <h3>Linha do Tempo e Auditoria de Decisões</h3>
       <ul id="debrief-log" class="log-list"></ul>
 
       <div class="menu-actions">
@@ -143,13 +178,22 @@
   <section id="screen-quiz" class="screen">
     <header class="quiz-header">
       <button id="btn-quiz-back" type="button" class="btn-chip">Voltar</button>
-      <strong>Doutrina — Básico ao Especialista</strong>
-      <span id="quiz-progress">1 / 8</span>
+      <strong>Doutrina de Salvamento Veicular</strong>
+      <span id="quiz-progress">1 / 24</span>
     </header>
+
+    <div class="quiz-filters">
+      <button type="button" class="btn-chip filter-btn active" data-level="Todos">Todos (24)</button>
+      <button type="button" class="btn-chip filter-btn" data-level="Básico">Básico</button>
+      <button type="button" class="btn-chip filter-btn" data-level="Intermediário">Intermediário</button>
+      <button type="button" class="btn-chip filter-btn" data-level="Avançado">Avançado</button>
+      <button type="button" class="btn-chip filter-btn" data-level="Especialista">Especialista</button>
+    </div>
 
     <div id="quiz-container" class="quiz-card"></div>
   </section>
 
+  <script src="js/audio.js"></script>
   <script src="js/scenarios.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/questions.js"></script>
