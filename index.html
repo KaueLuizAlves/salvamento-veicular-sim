@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Salvamento Sim" />
-  <title>ABTR Extrication Sim</title>
+  <title>ABTR Extrication Sim — POP-SAR-3201.1</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -14,16 +14,16 @@
   <section id="screen-menu" class="screen active">
     <div class="menu-wrap">
       <header class="hero">
-        <span class="badge">CORPO DE BOMBEIROS • TREINAMENTO TÁTICO</span>
+        <span class="badge">CBMPR • POP-SAR-3201.1 • MÉTODO SAVER</span>
         <h1>ABTR Extrication Sim</h1>
-        <p>Simulador de salvamento veicular em modo livre. Reconheça os riscos no Dimensionamento 360°, neutralize perigos e extraia a vítima com precisão.</p>
+        <p>Simulador doutrinário em modo livre baseado no POP-SAR-3201.1 e padronização CONASV. Execute as 6 fases do salvamento veicular e receba gabarito técnico detalhado.</p>
       </header>
 
       <div id="scenario-list" class="grid-cards"></div>
 
       <div class="menu-footer">
         <button id="btn-open-quiz" type="button" class="btn btn-secondary">
-          Banco de Questões Doutrinárias (24 Questões)
+          Banco de Questões Doutrinárias (32 Questões)
         </button>
       </div>
     </div>
@@ -74,7 +74,7 @@
             </linearGradient>
           </defs>
 
-          <!-- Margens claras / grama técnica e pista cinza iluminada -->
+          <!-- Margens claras e pista -->
           <rect width="900" height="500" fill="#cbd5e1" />
           <rect x="0" y="18" width="900" height="26" fill="#4ade80" />
           <rect x="0" y="456" width="900" height="26" fill="#4ade80" />
@@ -85,10 +85,10 @@
           <line x1="0" y1="444" x2="900" y2="444" stroke="#f8fafc" stroke-width="3.5" />
           <line x1="0" y1="250" x2="900" y2="250" stroke="#fde047" stroke-width="4" stroke-dasharray="28 18" />
 
-          <!-- Camada de efeitos: cones, espuma, escoras -->
+          <!-- Camada de efeitos: zonas quente/morna, cones, palco de materiais, espuma, escoras -->
           <g id="effects-layer"></g>
 
-          <!-- Viatura ABTR-04 (Posição Defensiva) -->
+          <!-- Viatura ABTR-04 em Posição de Sacrifício -->
           <g transform="translate(34, 170) rotate(-14 82 45)">
             <rect x="4" y="8" width="166" height="78" rx="12" fill="#1e293b" fill-opacity="0.35" />
             <rect x="0" y="0" width="166" height="78" rx="11" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
@@ -138,41 +138,41 @@
               <circle cx="14" cy="0" r="8" fill="#fee2e2" stroke="#991b1b" stroke-width="1.5" />
             </g>
 
-            <!-- HOTSPOTS CIRCULARES -->
-            <g class="hotspot" data-zone="chassis" transform="translate(64, 103)">
+            <!-- HOTSPOTS DAS FASES SAVER -->
+            <g class="hotspot" data-zone="phase2" transform="translate(64, 103)">
               <circle r="17" class="hs-ring" />
               <circle r="7.5" class="hs-dot" />
             </g>
 
-            <g class="hotspot" data-zone="victim" transform="translate(158, 103)">
+            <g class="hotspot" data-zone="phase4" transform="translate(158, 103)">
               <circle r="17" class="hs-ring" />
               <circle r="7.5" class="hs-dot" />
             </g>
 
-            <g class="hotspot" data-zone="structure" transform="translate(158, 14)">
+            <g class="hotspot" data-zone="phase5" transform="translate(158, 14)">
               <circle r="15" class="hs-ring" />
               <circle r="6.5" class="hs-dot" />
             </g>
 
-            <g class="hotspot" data-zone="glass" transform="translate(240, 103)">
+            <g class="hotspot" data-zone="phase6" transform="translate(240, 103)">
               <circle r="15" class="hs-ring" />
               <circle r="6.5" class="hs-dot" />
             </g>
 
-            <g class="hotspot" data-zone="hood" transform="translate(302, 103)">
+            <g class="hotspot" data-zone="phase3" transform="translate(302, 103)">
               <circle r="17" class="hs-ring" />
               <circle r="7.5" class="hs-dot" />
             </g>
           </g>
 
-          <!-- Camada de Riscos Revelados pelo Dimensionamento 360° -->
+          <!-- Camada de Riscos Revelados pelo 360° -->
           <g id="hazards-layer"></g>
 
-          <!-- Hotspot da Cena -->
-          <g class="hotspot" data-zone="scene" transform="translate(245, 92)">
+          <!-- Hotspot 1ª Fase -->
+          <g class="hotspot" data-zone="phase1" transform="translate(245, 92)">
             <circle r="19" class="hs-ring" />
             <circle r="8.5" class="hs-dot" />
-            <text x="26" y="4" fill="#ffffff" font-size="12" font-weight="800" stroke="#0f172a" stroke-width="3" paint-order="stroke">CENA &amp; RISCOS</text>
+            <text x="26" y="4" fill="#ffffff" font-size="12" font-weight="800" stroke="#0f172a" stroke-width="3" paint-order="stroke">1ª FASE: 360° &amp; RISCOS</text>
           </g>
         </svg>
 
@@ -181,24 +181,24 @@
 
       <aside class="command-panel">
         <div class="sector-tabs">
-          <button type="button" class="sector-tab active" data-zone="scene">1. Cena</button>
-          <button type="button" class="sector-tab" data-zone="chassis">2. Base</button>
-          <button type="button" class="sector-tab" data-zone="hood">3. Energia</button>
-          <button type="button" class="sector-tab" data-zone="glass">4. Vidros</button>
-          <button type="button" class="sector-tab" data-zone="structure">5. Corte</button>
-          <button type="button" class="sector-tab" data-zone="victim">6. Vítima</button>
+          <button type="button" class="sector-tab active" data-zone="phase1">1ª Riscos</button>
+          <button type="button" class="sector-tab" data-zone="phase2">2ª Estab.</button>
+          <button type="button" class="sector-tab" data-zone="phase3">3ª Acesso</button>
+          <button type="button" class="sector-tab" data-zone="phase4">4ª APH</button>
+          <button type="button" class="sector-tab" data-zone="phase5">5ª Espaço</button>
+          <button type="button" class="sector-tab" data-zone="phase6">6ª Extração</button>
         </div>
 
         <div class="panel-header">
-          <h2 id="drawer-title">1. Cena, Cones e Riscos</h2>
-          <p id="drawer-status">Faça o Dimensionamento 360° para revelar e destacar os riscos diretamente na cena.</p>
+          <h2 id="drawer-title">1ª Fase — Reconhecimento e Riscos</h2>
+          <p id="drawer-status">Realize a verificação 360° para mapear riscos e definir as zonas de trabalho.</p>
         </div>
 
         <div id="drawer-actions" class="action-list"></div>
 
         <div class="status-ticker">
           <span class="ticker-label">ÚLTIMO EVENTO:</span>
-          <span id="last-event-text">ABTR-04 estacionada em posição defensiva.</span>
+          <span id="last-event-text">ABTR-04 estacionada em posição de sacrifício.</span>
         </div>
       </aside>
     </main>
@@ -215,21 +215,27 @@
     </div>
   </div>
 
-  <!-- TELA 3: DEBRIEFING FINAL -->
+  <!-- TELA 3: DEBRIEFING & GABARITO DOUTRINÁRIO -->
   <section id="screen-debrief" class="screen">
     <div class="debrief-card">
-      <span class="badge">AUDITORIA DOUTRINÁRIA RIGOROSA</span>
+      <span class="badge">AUDITORIA E GABARITO — POP-SAR-3201.1</span>
       <h2 id="debrief-score">0 / 1000 pts</h2>
       <p id="debrief-rank">Classificação: --</p>
 
       <div id="debrief-pillars" class="pillars-grid"></div>
 
-      <div id="debrief-omissions-box" class="omissions-box hidden">
-        <h3>Etapas Obrigatórias Omitidas</h3>
-        <ul id="debrief-omissions" class="log-list"></ul>
+      <!-- Bloco de Gabarito Explicativo (Por que não tirou 1000?) -->
+      <div id="debrief-gabarito-box" class="gabarito-box">
+        <h3 id="debrief-gabarito-title">Gabarito Explicativo — Motivos da Perda de Pontuação</h3>
+        <div id="debrief-gabarito-list" class="gabarito-list"></div>
       </div>
 
-      <h3>Linha do Tempo da Ocorrência</h3>
+      <div class="ideal-sequence-box">
+        <h3>Sequência Ideal (Gabarito POP-SAR-3201.1 / SAVER)</h3>
+        <ol id="debrief-ideal-steps" class="log-list"></ol>
+      </div>
+
+      <h3>Sua Linha do Tempo na Ocorrência</h3>
       <ul id="debrief-log" class="log-list"></ul>
 
       <div class="menu-footer">
@@ -244,12 +250,12 @@
     <div class="menu-wrap">
       <header class="hud-top">
         <button id="btn-quiz-back" type="button" class="btn-chip">Voltar</button>
-        <strong>Doutrina de Salvamento Veicular</strong>
-        <span id="quiz-progress" class="pill-time">1 / 24</span>
+        <strong>Banco de Questões — POP-SAR-3201.1 &amp; CONASV</strong>
+        <span id="quiz-progress" class="pill-time">1 / 32</span>
       </header>
 
       <div class="quiz-filters">
-        <button type="button" class="btn-chip filter-btn active" data-level="Todos">Todos (24)</button>
+        <button type="button" class="btn-chip filter-btn active" data-level="Todos">Todos (32)</button>
         <button type="button" class="btn-chip filter-btn" data-level="Básico">Básico</button>
         <button type="button" class="btn-chip filter-btn" data-level="Intermediário">Intermediário</button>
         <button type="button" class="btn-chip filter-btn" data-level="Avançado">Avançado</button>
