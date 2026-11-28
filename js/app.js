@@ -105,7 +105,7 @@
     document.getElementById('drawer-title').textContent = labels[zone] || 'Setor';
     document.getElementById('drawer-status').textContent = engine.flags.sizeupDone
       ? engine.scenario.revealedNotes[zone]
-      : 'Riscos ocultos: execute o Dimensionamento 360° ou aja sob sua avaliação.';
+      : 'Riscos ocultos: faça o Dimensionamento 360° para revelar e destacar os riscos na cena.';
 
     const container = document.getElementById('drawer-actions');
     container.innerHTML = '';
@@ -178,11 +178,47 @@
   function drawCone(x, y) {
     return `
       <g transform="translate(${x}, ${y})">
-        <rect x="-8" y="4" width="16" height="4" rx="1.5" fill="#090d14" />
-        <polygon points="0,-10 -6,5 6,5" fill="#f97316" stroke="#fed7aa" stroke-width="0.9" />
-        <line x1="-3.5" y1="-1" x2="3.5" y2="-1" stroke="#fff" stroke-width="1.6" />
+        <rect x="-8" y="4" width="16" height="4" rx="1.5" fill="#1e293b" />
+        <polygon points="0,-11 -6,5 6,5" fill="#f97316" stroke="#ffffff" stroke-width="1" />
+        <line x1="-3.5" y1="-1" x2="3.5" y2="-1" stroke="#ffffff" stroke-width="1.8" />
       </g>
     `;
+  }
+
+  function drawHazardPin(x, y, text, color = '#dc2626') {
+    return `
+      <g transform="translate(${x}, ${y})" class="hazard-pulse">
+        <rect x="-46" y="-12" width="92" height="22" rx="11" fill="${color}" stroke="#ffffff" stroke-width="1.8" />
+        <text x="0" y="3" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="900">${text}</text>
+      </g>
+    `;
+  }
+
+  function renderHazards() {
+    const layer = document.getElementById('hazards-layer');
+    if (!engine.flags.sizeupDone) {
+      layer.innerHTML = '';
+      return;
+    }
+
+    const pins = [];
+    if (!engine.flags.sceneSecured) {
+      pins.push(drawHazardPin(315, 76, 'SEM CONES / VIA', '#ea580c'));
+    }
+    if (engine.scenario.hasFuelHazard && !engine.flags.foamDone) {
+      pins.push(drawHazardPin(720, 275, 'VAZAMENTO LGE', '#dc2626'));
+    }
+    if (engine.scenario.hasHighVoltage && !engine.flags.hvIsolated) {
+      pins.push(drawHazardPin(715, 135, 'RISCO 400V', '#dc2626'));
+    }
+    if (!engine.flags.stabilized) {
+      pins.push(drawHazardPin(385, 365, 'INSTÁVEL', '#ea580c'));
+    }
+    if (!engine.flags.aphDone) {
+      pins.push(drawHazardPin(530, 125, 'VÍTIMA RETIDA', '#dc2626'));
+    }
+
+    layer.innerHTML = pins.join('');
   }
 
   function renderEffects() {
@@ -202,8 +238,7 @@
       wheelsEl.setAttribute('opacity', '1');
     }
 
-    roofEl.setAttribute('fill', engine.flags.roofFlapped ? '#0f172a' : '#1e293b');
-    roofEl.setAttribute('stroke', engine.flags.roofFlapped ? '#38bdf8' : '#94a3b8');
+    roofEl.setAttribute('fill', engine.flags.roofFlapped ? '#38bdf8' : '#e2e8f0');
     windshieldEl.setAttribute('opacity', engine.flags.glassManaged ? '0.22' : '1');
 
     const layer = document.getElementById('effects-layer');
@@ -215,29 +250,30 @@
         [220, 428], [290, 428], [360, 428], [430, 428]
       ];
       coneCoords.forEach(([cx, cy]) => items.push(drawCone(cx, cy)));
-      items.push('<rect x="210" y="64" width="650" height="372" rx="16" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="10 6" />');
+      items.push('<rect x="210" y="64" width="650" height="372" rx="16" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="10 6" />');
     }
 
     if (engine.scenario.hasFuelHazard && !engine.flags.foamDone) {
-      items.push('<ellipse cx="695" cy="248" rx="44" ry="26" fill="#f59e0b" fill-opacity="0.32" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3" />');
+      items.push('<ellipse cx="695" cy="248" rx="44" ry="26" fill="#f97316" fill-opacity="0.45" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 3" />');
     }
     if (engine.scenario.hasFuelHazard && engine.flags.foamDone) {
-      items.push('<ellipse cx="695" cy="248" rx="50" ry="30" fill="#f8fafc" fill-opacity="0.45" />');
+      items.push('<ellipse cx="695" cy="248" rx="50" ry="30" fill="#ffffff" fill-opacity="0.82" stroke="#0284c7" stroke-width="1.5" />');
     }
 
     if (engine.flags.stabilized) {
-      items.push('<rect x="425" y="132" width="24" height="10" rx="2" fill="#22c55e" />');
-      items.push('<rect x="425" y="354" width="24" height="10" rx="2" fill="#22c55e" />');
+      items.push('<rect x="425" y="132" width="24" height="10" rx="2" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />');
+      items.push('<rect x="425" y="354" width="24" height="10" rx="2" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />');
     }
     if (engine.flags.strutsInstalled) {
-      items.push('<line x1="450" y1="115" x2="505" y2="170" stroke="#38bdf8" stroke-width="4" />');
-      items.push('<line x1="610" y1="115" x2="560" y2="170" stroke="#38bdf8" stroke-width="4" />');
+      items.push('<line x1="450" y1="115" x2="505" y2="170" stroke="#0284c7" stroke-width="4.5" />');
+      items.push('<line x1="610" y1="115" x2="560" y2="170" stroke="#0284c7" stroke-width="4.5" />');
     }
     if (engine.flags.victimProtected) {
-      items.push('<rect x="498" y="182" width="60" height="128" rx="10" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-width="2" />');
+      items.push('<rect x="498" y="182" width="60" height="128" rx="10" fill="#38bdf8" fill-opacity="0.28" stroke="#ffffff" stroke-width="2" />');
     }
 
     layer.innerHTML = items.join('');
+    renderHazards();
   }
 
   function renderSim() {
@@ -250,7 +286,7 @@
     const hp = Math.round(engine.victimHealth);
     const fill = document.getElementById('sim-vital-fill');
     fill.style.width = `${hp}%`;
-    fill.style.background = hp > 60 ? '#22c55e' : hp > 35 ? '#f59e0b' : '#ef4444';
+    fill.style.background = hp > 60 ? '#16a34a' : hp > 35 ? '#ea580c' : '#dc2626';
     document.getElementById('sim-vital-text').textContent = `${hp}%`;
 
     const lastLog = engine.logs[engine.logs.length - 1];
