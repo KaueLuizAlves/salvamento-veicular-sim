@@ -5,7 +5,6 @@
   let quizList = [...QUESTIONS];
   let quizIndex = 0;
   let lastCrewSignature = '';
-  let lastLogCount = 0;
 
   const screens = {
     menu: document.getElementById('screen-menu'),
@@ -24,7 +23,7 @@
     toast.textContent = msg;
     toast.classList.remove('hidden');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toast.classList.add('hidden'), 2800);
+    showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
   }
 
   function renderMenu() {
@@ -75,40 +74,38 @@
     engine = new SimulationEngine(sc);
     selectedZone = 'scene';
     lastCrewSignature = '';
-    lastLogCount = 0;
     document.getElementById('sim-scenario-title').textContent = sc.title;
     document.getElementById('btn-speed').textContent = '1x';
     showScreen('sim');
     selectZone('scene');
     renderCrew(true);
-    renderLiveFeed(true);
     renderSim();
   }
 
   function selectZone(zone) {
     selectedZone = zone;
 
-    document.querySelectorAll('.zone-target').forEach(el => {
+    document.querySelectorAll('.hotspot').forEach(el => {
       el.classList.toggle('selected', el.dataset.zone === zone);
     });
 
-    document.querySelectorAll('.zone-pill').forEach(btn => {
+    document.querySelectorAll('.sector-tab').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.zone === zone);
     });
 
     const labels = {
-      scene: 'Cena, Cones e Riscos',
-      chassis: 'Estabilização e Base',
-      hood: 'Capô e Sistemas de Energia',
-      glass: 'Gerenciamento de Vidros',
-      structure: 'Estrutura, Colunas e Teto',
-      victim: 'APH e Extração da Vítima'
+      scene: '1. Cena, Cones e Riscos',
+      chassis: '2. Estabilização e Base',
+      hood: '3. Capô e Sistemas de Energia',
+      glass: '4. Gerenciamento de Vidros',
+      structure: '5. Estrutura, Colunas e Teto',
+      victim: '6. APH e Extração da Vítima'
     };
 
-    document.getElementById('drawer-title').textContent = labels[zone] || 'Área';
+    document.getElementById('drawer-title').textContent = labels[zone] || 'Setor';
     document.getElementById('drawer-status').textContent = engine.flags.sizeupDone
       ? engine.scenario.revealedNotes[zone]
-      : 'Riscos detalhados ocultos — realize o Dimensionamento 360° ou aja sob sua avaliação.';
+      : 'Riscos ocultos: execute o Dimensionamento 360° ou aja sob sua avaliação.';
 
     const container = document.getElementById('drawer-actions');
     container.innerHTML = '';
@@ -130,10 +127,8 @@
         if (!res.ok) {
           showToast(res.message);
         } else {
-          showToast(`${res.member.name}: ${act.label} (${act.time}s)`);
           selectZone(selectedZone);
           renderCrew(true);
-          renderLiveFeed(true);
         }
       });
       container.appendChild(btn);
@@ -142,7 +137,7 @@
 
   function renderCrew(force = false) {
     const signature = engine.crew
-      .map(m => `${m.id}:${m.task ? `${m.task.action.id}-${Math.ceil(m.task.duration - m.task.elapsed)}-${Math.round((m.task.elapsed / m.task.duration) * 20)}` : 'free'}`)
+      .map(m => `${m.id}:${m.task ? `${m.task.action.id}-${Math.ceil(m.task.duration - m.task.elapsed)}` : 'free'}`)
       .join('|');
 
     if (!force && signature === lastCrewSignature) return;
@@ -173,7 +168,6 @@
           showToast(`Tarefa de ${m.name} cancelada.`);
           selectZone(selectedZone);
           renderCrew(true);
-          renderLiveFeed(true);
         }
       });
 
@@ -181,100 +175,66 @@
     });
   }
 
-  function renderLiveFeed(force = false) {
-    if (!force && engine.logs.length === lastLogCount) return;
-    lastLogCount = engine.logs.length;
-
-    const feedList = document.getElementById('live-feed-list');
-    const recent = engine.logs.slice(-6).reverse();
-    feedList.innerHTML = recent
-      .map(l => `<li><strong>[${l.time}]</strong> ${l.text}</li>`)
-      .join('');
-  }
-
   function drawCone(x, y) {
     return `
       <g transform="translate(${x}, ${y})">
-        <rect x="-8" y="4" width="16" height="4" rx="1.5" fill="#0f172a" />
+        <rect x="-8" y="4" width="16" height="4" rx="1.5" fill="#090d14" />
         <polygon points="0,-10 -6,5 6,5" fill="#f97316" stroke="#fed7aa" stroke-width="0.9" />
         <line x1="-3.5" y1="-1" x2="3.5" y2="-1" stroke="#fff" stroke-width="1.6" />
       </g>
     `;
   }
 
-  function renderVehiclePose() {
+  function renderEffects() {
     const vehGroup = document.getElementById('vehicle-root');
     const roofEl = document.getElementById('veh-roof');
     const windshieldEl = document.getElementById('veh-windshield');
     const wheelsEl = document.getElementById('veh-wheels');
 
     if (engine.scenario.position === 'tombado_90') {
-      vehGroup.setAttribute('transform', 'translate(355, 112) rotate(-18 172 100)');
+      vehGroup.setAttribute('transform', 'translate(370, 142) rotate(-18 178 103)');
       wheelsEl.setAttribute('opacity', '0.45');
     } else if (engine.scenario.id === 'hibrido_400v') {
-      vehGroup.setAttribute('transform', 'translate(355, 115) rotate(6 172 100)');
+      vehGroup.setAttribute('transform', 'translate(370, 145) rotate(6 178 103)');
       wheelsEl.setAttribute('opacity', '1');
     } else {
-      vehGroup.setAttribute('transform', 'translate(355, 118)');
+      vehGroup.setAttribute('transform', 'translate(370, 145)');
       wheelsEl.setAttribute('opacity', '1');
     }
 
     roofEl.setAttribute('fill', engine.flags.roofFlapped ? '#0f172a' : '#1e293b');
-    roofEl.setAttribute('stroke', engine.flags.roofFlapped ? '#38bdf8' : '#64748b');
+    roofEl.setAttribute('stroke', engine.flags.roofFlapped ? '#38bdf8' : '#94a3b8');
     windshieldEl.setAttribute('opacity', engine.flags.glassManaged ? '0.22' : '1');
-  }
 
-  function renderEffects() {
-    renderVehiclePose();
     const layer = document.getElementById('effects-layer');
     const items = [];
 
-    // Giroflex animado na viatura
-    const paused = engine.speed === 0 || engine.finished;
-    const blinkClass = paused ? '' : 'beacon-blink';
-    items.push(`<circle cx="128" cy="158" r="14" fill="#ef4444" fill-opacity="0.22" class="${blinkClass}" />`);
-    items.push(`<circle cx="118" cy="202" r="14" fill="#38bdf8" fill-opacity="0.22" class="${blinkClass}" />`);
-
-    // Cones de sinalização na via
     if (engine.flags.sceneSecured) {
       const coneCoords = [
-        [210, 62], [275, 62], [340, 62], [405, 62],
-        [210, 378], [275, 378], [340, 378], [405, 378]
+        [220, 72], [290, 72], [360, 72], [430, 72],
+        [220, 428], [290, 428], [360, 428], [430, 428]
       ];
       coneCoords.forEach(([cx, cy]) => items.push(drawCone(cx, cy)));
-      items.push('<rect x="204" y="54" width="620" height="332" rx="14" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="10 6" />');
+      items.push('<rect x="210" y="64" width="650" height="372" rx="16" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="10 6" />');
     }
 
-    // Vazamento de combustível e manta de espuma
     if (engine.scenario.hasFuelHazard && !engine.flags.foamDone) {
-      items.push('<ellipse cx="670" cy="220" rx="44" ry="26" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3" />');
-      items.push('<text x="670" y="224" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="800">COMBUSTÍVEL</text>');
+      items.push('<ellipse cx="695" cy="248" rx="44" ry="26" fill="#f59e0b" fill-opacity="0.32" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3" />');
     }
     if (engine.scenario.hasFuelHazard && engine.flags.foamDone) {
-      items.push('<ellipse cx="670" cy="220" rx="50" ry="30" fill="#f8fafc" fill-opacity="0.45" stroke="#e2e8f0" stroke-width="1.5" />');
-      items.push('<text x="670" y="224" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="800">ESPUMA LGE</text>');
+      items.push('<ellipse cx="695" cy="248" rx="50" ry="30" fill="#f8fafc" fill-opacity="0.45" />');
     }
 
-    // Indicador de isolamento 400V
-    if (engine.scenario.hasHighVoltage) {
-      const hvColor = engine.flags.hvIsolated ? '#22c55e' : '#f97316';
-      items.push(`<rect x="615" y="92" width="108" height="20" rx="6" fill="#0f172a" stroke="${hvColor}" stroke-width="1.8" />`);
-      items.push(`<text x="669" y="105" text-anchor="middle" fill="${hvColor}" font-size="9" font-weight="800">${engine.flags.hvIsolated ? 'HV 400V ISOLADO' : 'RISCO HV 400V'}</text>`);
-    }
-
-    // Calços / Escoras estruturais
     if (engine.flags.stabilized) {
-      items.push('<rect x="405" y="104" width="24" height="10" rx="2" fill="#22c55e" />');
-      items.push('<rect x="405" y="324" width="24" height="10" rx="2" fill="#22c55e" />');
+      items.push('<rect x="425" y="132" width="24" height="10" rx="2" fill="#22c55e" />');
+      items.push('<rect x="425" y="354" width="24" height="10" rx="2" fill="#22c55e" />');
     }
     if (engine.flags.strutsInstalled) {
-      items.push('<line x1="430" y1="92" x2="485" y2="145" stroke="#38bdf8" stroke-width="4" />');
-      items.push('<line x1="590" y1="92" x2="540" y2="145" stroke="#38bdf8" stroke-width="4" />');
+      items.push('<line x1="450" y1="115" x2="505" y2="170" stroke="#38bdf8" stroke-width="4" />');
+      items.push('<line x1="610" y1="115" x2="560" y2="170" stroke="#38bdf8" stroke-width="4" />');
     }
-
-    // Manta de proteção sobre vítima
     if (engine.flags.victimProtected) {
-      items.push('<rect x="482" y="152" width="60" height="116" rx="10" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-width="2" />');
+      items.push('<rect x="498" y="182" width="60" height="128" rx="10" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-width="2" />');
     }
 
     layer.innerHTML = items.join('');
@@ -287,19 +247,18 @@
     const secs = String(Math.floor(engine.elapsed % 60)).padStart(2, '0');
     document.getElementById('sim-clock').textContent = `${mins}:${secs}`;
 
-    const phaseEl = document.getElementById('sim-phase-tag');
-    const safeZone = engine.flags.sceneSecured && engine.flags.foamDone && engine.flags.hvIsolated;
-    phaseEl.textContent = safeZone ? 'ZONA CONTROLADA' : 'ZONA QUENTE ATIVA';
-    phaseEl.classList.toggle('safe', safeZone);
-
     const hp = Math.round(engine.victimHealth);
     const fill = document.getElementById('sim-vital-fill');
     fill.style.width = `${hp}%`;
     fill.style.background = hp > 60 ? '#22c55e' : hp > 35 ? '#f59e0b' : '#ef4444';
     document.getElementById('sim-vital-text').textContent = `${hp}%`;
 
+    const lastLog = engine.logs[engine.logs.length - 1];
+    if (lastLog) {
+      document.getElementById('last-event-text').textContent = `[${lastLog.time}] ${lastLog.text}`;
+    }
+
     renderCrew(false);
-    renderLiveFeed(false);
     renderEffects();
 
     if (engine.finished) {
@@ -395,7 +354,7 @@
   }
 
   function bindEvents() {
-    document.querySelectorAll('.zone-target, .zone-pill').forEach(el => {
+    document.querySelectorAll('.hotspot, .sector-tab').forEach(el => {
       el.addEventListener('click', () => {
         if (engine) {
           SoundFX.click();
@@ -470,12 +429,10 @@
         if (lastLog) showToast(`${lastLog.tag}: ${lastLog.text}`);
         selectZone(selectedZone);
         renderCrew(true);
-        renderLiveFeed(true);
       } else if (result === 'ok') {
         SoundFX.ok();
         selectZone(selectedZone);
         renderCrew(true);
-        renderLiveFeed(true);
       }
       renderSim();
     }
