@@ -1,6 +1,6 @@
 (() => {
   let engine = null;
-  let selectedZone = 'scene';
+  let selectedZone = 'phase1';
   let lastFrame = performance.now();
   let quizList = [...QUESTIONS];
   let quizIndex = 0;
@@ -72,12 +72,12 @@
   function startScenario(id) {
     const sc = SCENARIOS.find(s => s.id === id) || SCENARIOS[0];
     engine = new SimulationEngine(sc);
-    selectedZone = 'scene';
+    selectedZone = 'phase1';
     lastCrewSignature = '';
     document.getElementById('sim-scenario-title').textContent = sc.title;
     document.getElementById('btn-speed').textContent = '1x';
     showScreen('sim');
-    selectZone('scene');
+    selectZone('phase1');
     renderCrew(true);
     renderSim();
   }
@@ -94,18 +94,18 @@
     });
 
     const labels = {
-      scene: '1. Cena, Cones e Riscos',
-      chassis: '2. Estabilização e Base',
-      hood: '3. Capô e Sistemas de Energia',
-      glass: '4. Gerenciamento de Vidros',
-      structure: '5. Estrutura, Colunas e Teto',
-      victim: '6. APH e Extração da Vítima'
+      phase1: '1ª Fase — Reconhecimento e Riscos',
+      phase2: '2ª Fase — Estabilização Veicular',
+      phase3: '3ª Fase — Abertura de Acesso',
+      phase4: '4ª Fase — Atendimento à Vítima',
+      phase5: '5ª Fase — Criação de Espaço (CONASV)',
+      phase6: '6ª Fase — Extração'
     };
 
-    document.getElementById('drawer-title').textContent = labels[zone] || 'Setor';
+    document.getElementById('drawer-title').textContent = labels[zone] || 'Fase';
     document.getElementById('drawer-status').textContent = engine.flags.sizeupDone
       ? engine.scenario.revealedNotes[zone]
-      : 'Riscos ocultos: faça o Dimensionamento 360° para revelar e destacar os riscos na cena.';
+      : 'Riscos ocultos: realize a Verificação 360° na 1ª Fase para mapear riscos na cena.';
 
     const container = document.getElementById('drawer-actions');
     container.innerHTML = '';
@@ -188,8 +188,8 @@
   function drawHazardPin(x, y, text, color = '#dc2626') {
     return `
       <g transform="translate(${x}, ${y})" class="hazard-pulse">
-        <rect x="-46" y="-12" width="92" height="22" rx="11" fill="${color}" stroke="#ffffff" stroke-width="1.8" />
-        <text x="0" y="3" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="900">${text}</text>
+        <rect x="-50" y="-12" width="100" height="22" rx="11" fill="${color}" stroke="#ffffff" stroke-width="1.8" />
+        <text x="0" y="3" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="900">${text}</text>
       </g>
     `;
   }
@@ -203,15 +203,15 @@
 
     const pins = [];
     if (!engine.flags.sceneSecured) {
-      pins.push(drawHazardPin(315, 76, 'SEM CONES / VIA', '#ea580c'));
+      pins.push(drawHazardPin(315, 76, 'SEM CONES / ZONAS', '#ea580c'));
     }
     if (engine.scenario.hasFuelHazard && !engine.flags.foamDone) {
       pins.push(drawHazardPin(720, 275, 'VAZAMENTO LGE', '#dc2626'));
     }
     if (engine.scenario.hasHighVoltage && !engine.flags.hvIsolated) {
-      pins.push(drawHazardPin(715, 135, 'RISCO 400V', '#dc2626'));
+      pins.push(drawHazardPin(715, 135, 'ALTA TENSÃO 400V', '#dc2626'));
     }
-    if (!engine.flags.stabilized) {
+    if (!engine.flags.stabPrimary) {
       pins.push(drawHazardPin(385, 365, 'INSTÁVEL', '#ea580c'));
     }
     if (!engine.flags.aphDone) {
@@ -230,6 +230,9 @@
     if (engine.scenario.position === 'tombado_90') {
       vehGroup.setAttribute('transform', 'translate(370, 142) rotate(-18 178 103)');
       wheelsEl.setAttribute('opacity', '0.45');
+    } else if (engine.scenario.position === 'capotado_180') {
+      vehGroup.setAttribute('transform', 'translate(370, 145) rotate(180 178 103)');
+      wheelsEl.setAttribute('opacity', '0.75');
     } else if (engine.scenario.id === 'hibrido_400v') {
       vehGroup.setAttribute('transform', 'translate(370, 145) rotate(6 178 103)');
       wheelsEl.setAttribute('opacity', '1');
@@ -238,7 +241,7 @@
       wheelsEl.setAttribute('opacity', '1');
     }
 
-    roofEl.setAttribute('fill', engine.flags.roofFlapped ? '#38bdf8' : '#e2e8f0');
+    roofEl.setAttribute('fill', engine.flags.roofOpened ? '#38bdf8' : '#e2e8f0');
     windshieldEl.setAttribute('opacity', engine.flags.glassManaged ? '0.22' : '1');
 
     const layer = document.getElementById('effects-layer');
@@ -246,21 +249,26 @@
 
     if (engine.flags.sceneSecured) {
       const coneCoords = [
-        [220, 72], [290, 72], [360, 72], [430, 72],
-        [220, 428], [290, 428], [360, 428], [430, 428]
+        [215, 72], [285, 72], [355, 72], [425, 72],
+        [215, 428], [285, 428], [355, 428], [425, 428]
       ];
       coneCoords.forEach(([cx, cy]) => items.push(drawCone(cx, cy)));
-      items.push('<rect x="210" y="64" width="650" height="372" rx="16" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="10 6" />');
+      // Zona Morna (10m) e Zona Quente (5m)
+      items.push('<rect x="206" y="64" width="664" height="372" rx="18" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="10 6" />');
+      items.push('<rect x="330" y="108" width="445" height="284" rx="16" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="8 5" />');
+      // Palco de Materiais na Zona Morna
+      items.push('<rect x="236" y="330" width="76" height="44" rx="6" fill="#f97316" fill-opacity="0.85" stroke="#ffffff" stroke-width="1.5" />');
+      items.push('<text x="274" y="356" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="900">PALCO FEAs</text>');
     }
 
     if (engine.scenario.hasFuelHazard && !engine.flags.foamDone) {
       items.push('<ellipse cx="695" cy="248" rx="44" ry="26" fill="#f97316" fill-opacity="0.45" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 3" />');
     }
     if (engine.scenario.hasFuelHazard && engine.flags.foamDone) {
-      items.push('<ellipse cx="695" cy="248" rx="50" ry="30" fill="#ffffff" fill-opacity="0.82" stroke="#0284c7" stroke-width="1.5" />');
+      items.push('<ellipse cx="695" cy="248" rx="50" ry="30" fill="#ffffff" fill-opacity="0.85" stroke="#0284c7" stroke-width="1.5" />');
     }
 
-    if (engine.flags.stabilized) {
+    if (engine.flags.stabPrimary) {
       items.push('<rect x="425" y="132" width="24" height="10" rx="2" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />');
       items.push('<rect x="425" y="354" width="24" height="10" rx="2" fill="#22c55e" stroke="#ffffff" stroke-width="1.2" />');
     }
@@ -315,14 +323,30 @@
       <div class="pillar-box"><small>Eficiência</small><strong>${report.pillars.efficiency}/250</strong></div>
     `;
 
-    const omBox = document.getElementById('debrief-omissions-box');
-    const omList = document.getElementById('debrief-omissions');
-    if (report.omissions.length > 0) {
-      omBox.classList.remove('hidden');
-      omList.innerHTML = report.omissions.map(o => `<li>${o}</li>`).join('');
+    // GABARITO EXPLICATIVO (POR QUE NÃO TIROU 1000?)
+    const gabBox = document.getElementById('debrief-gabarito-box');
+    const gabTitle = document.getElementById('debrief-gabarito-title');
+    const gabList = document.getElementById('debrief-gabarito-list');
+
+    if (report.deductions.length === 0) {
+      gabBox.classList.add('perfect');
+      gabTitle.textContent = 'Gabarito Perfeito — 1000 / 1000 pts!';
+      gabList.innerHTML = '<p style="margin:0;font-size:13px;">Todas as 6 fases do POP-SAR-3201.1 foram cumpridas na sequência doutrinária correta, sem omissões ou riscos à vítima e guarnição.</p>';
     } else {
-      omBox.classList.add('hidden');
+      gabBox.classList.remove('perfect');
+      gabTitle.textContent = `Gabarito Explicativo — Por que você perdeu ${1000 - report.total} pontos:`;
+      gabList.innerHTML = report.deductions.map((d, idx) => `
+        <div class="gabarito-item">
+          <strong>${idx + 1}. ${d.title} (-${d.penalty} pts)</strong>
+          <div><b>O que ocorreu:</b> ${d.reason}</div>
+          <div class="fix-text"><b>Conduta correta (Gabarito):</b> ${d.correction}</div>
+          <span class="ref-tag">${d.ref}</span>
+        </div>
+      `).join('');
     }
+
+    const idealEl = document.getElementById('debrief-ideal-steps');
+    idealEl.innerHTML = report.idealSequence.map(step => `<li>${step}</li>`).join('');
 
     const logEl = document.getElementById('debrief-log');
     logEl.innerHTML = report.logs
