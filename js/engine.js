@@ -6,20 +6,24 @@ class SimulationEngine {
     this.finished = false;
     this.victimHealth = scenario.initialVictimHealth;
     this.completedIds = new Set();
-    this.lastEventEffect = null;
+    this.dynamicEventTriggered = false;
 
     this.flags = {
       sizeupDone: false,
       sceneSecured: false,
+      trafficControlled: false,
       foamDone: !scenario.hasFuelHazard,
       hvIsolated: !scenario.hasHighVoltage,
       battery12Done: false,
       stabilized: false,
+      strutsInstalled: false,
       glassManaged: false,
       peelPeekDone: false,
       victimProtected: false,
       aphDone: false,
-      accessOpened: false
+      accessOpened: false,
+      roofFlapped: false,
+      doorOpened: false
     };
 
     this.pillars = {
@@ -37,6 +41,7 @@ class SimulationEngine {
     ];
 
     this.logs = [];
+    this.addLog('INÍCIO', `ABTR-04 em posição defensiva — ${scenario.title}.`);
   }
 
   addLog(tag, text, penalty = 0, pillar = null) {
@@ -54,15 +59,14 @@ class SimulationEngine {
 
     if (this.completedIds.has(action.id) && !action.finishes) {
       this.addLog('REDUNDÂNCIA', `Repetição desnecessária: ${action.label}.`, 30, 'efficiency');
-      return { ok: false, message: 'Manobra já executada anteriormente (-30 pts eficiência).' };
+      return { ok: false, message: 'Manobra já executada (-30 pts eficiência).' };
     }
 
-    // Prioriza o especialista da função; se ocupado, usa outro militar livre
     let member = this.crew.find(m => m.role === action.role && !m.task);
     if (!member) member = this.crew.find(m => !m.task);
 
     if (!member) {
-      this.addLog('SOBRECARGA', 'Tentativa de acionar tarefa sem militar livre.', 20, 'efficiency');
+      this.addLog('SOBRECARGA', 'Sem militar livre — toque em um card para cancelar tarefa.', 20, 'efficiency');
       return { ok: false, message: 'Todos os 4 militares estão ocupados. Toque em um card acima para cancelar.' };
     }
 
@@ -72,6 +76,7 @@ class SimulationEngine {
       duration: action.time
     };
 
+    this.addLog('DESPACHO', `${member.name} iniciou: ${action.label}.`);
     return { ok: true, member };
   }
 
@@ -92,17 +97,23 @@ class SimulationEngine {
 
     if (action.id === 'sizeup') {
       this.flags.sizeupDone = true;
-      this.addLog('CONFORME', 'Dimensionamento 360° concluído e riscos mapeados.');
+      this.addLog('CONFORME', 'Dimensionamento 360° concluído — riscos e pontos críticos identificados.');
     }
 
     if (action.id === 'cones') {
       this.flags.sceneSecured = true;
       if (!this.flags.sizeupDone) {
-        this.addLog('DESVIO', 'Isolamento iniciado sem dimensionamento 360° prévio.', 50, 'safety');
+        this.addLog('DESVIO', 'Cones posicionados sem Dimensionamento 360° prévio.', 50, 'safety');
         hadIncident = true;
       } else {
-        this.addLog('CONFORME', 'Perímetro sinalizado e tráfego controlado.');
+        this.addLog('CONFORME', 'Cones posicionados e perímetro da zona quente isolado.');
       }
+    }
+
+    if (action.id === 'traffic_control') {
+      this.flags.trafficControlled = true;
+      this.pillars.safety = Math.min(250, this.pillars.safety + 10);
+      this.addLog('CONFORME', 'Fluxo viário canalizado com segurança (+10 pts segurança).');
     }
 
     if (action.id === 'foam') {
@@ -112,34 +123,35 @@ class SimulationEngine {
 
     if (action.id === 'hv_isolate') {
       this.flags.hvIsolated = true;
-      this.addLog('CONFORME', 'Sistema de alta tensão 400V desenergizado.');
+      this.addLog('CONFORME', 'Sistema HV 400V isolado e chave presencial afastada > 5m.');
     }
 
     if (action.id === 'battery_12v') {
       this.flags.battery12Done = true;
-      this.addLog('CONFORME', 'Bateria auxiliar 12V desconectada.');
+      this.addLog('CONFORME', 'Bateria 12V desconectada e ignição cortada.');
     }
 
     if (action.id === 'chock') {
       if (this.scenario.position === 'tombado_90') {
         this.victimHealth = Math.max(10, this.victimHealth - 12);
-        this.addLog('FALHA CRÍTICA', 'Calços simples são insuficientes para veículo tombado a 90°!', 130, 'tech');
+        this.addLog('FALHA CRÍTICA', 'Calços simples não sustentam veículo tombado a 90°!', 130, 'tech');
         hadIncident = true;
       } else {
         this.flags.stabilized = true;
         if (!this.flags.sceneSecured) {
-          this.addLog('DESVIO', 'Veículo estabilizado sem isolamento prévio da via.', 60, 'safety');
+          this.addLog('DESVIO', 'Calços colocados sem isolamento prévio da via.', 60, 'safety');
           hadIncident = true;
         } else {
-          this.addLog('CONFORME', 'Veículo sobre rodas estabilizado com calços degrau.');
+          this.addLog('CONFORME', 'Veículo calçado e estabilizado sobre rodas.');
         }
       }
     }
 
     if (action.id === 'struts_belts') {
       this.flags.stabilized = true;
+      this.flags.strutsInstalled = true;
       if (!this.flags.sceneSecured) {
-        this.addLog('DESVIO', 'Escoramento realizado sem isolamento prévio da via.', 60, 'safety');
+        this.addLog('DESVIO', 'Escoramento feito sem isolamento prévio da via.', 60, 'safety');
         hadIncident = true;
       } else {
         this.addLog('CONFORME', 'Escoras telescópicas e cintas tensionadas instaladas no tombamento.');
@@ -149,33 +161,38 @@ class SimulationEngine {
     if (action.id === 'glass_mgmt') {
       if (!this.flags.victimProtected) {
         this.victimHealth = Math.max(10, this.victimHealth - 8);
-        this.addLog('DESVIO', 'Gerenciamento de vidros realizado sem proteger a vítima contra estilhaços.', 85, 'aph');
+        this.addLog('DESVIO', 'Vidros gerenciados sem proteção física prévia sobre a vítima.', 85, 'aph');
         hadIncident = true;
       } else {
-        this.addLog('CONFORME', 'Vidros gerenciados com proteção interna da vítima.');
+        this.addLog('CONFORME', 'Vidros gerenciados com segurança para vítima e equipe.');
       }
       this.flags.glassManaged = true;
     }
 
     if (action.id === 'peel_peek') {
       this.flags.peelPeekDone = true;
-      this.addLog('CONFORME', 'Peel & Peek executado — cilindros e reforços inspecionados.');
+      this.addLog('CONFORME', 'Peel & Peek concluído — cilindros de airbag e reforços mapeados.');
     }
 
     if (action.id === 'protect_victim') {
       this.flags.victimProtected = true;
-      this.addLog('CONFORME', 'Vítima coberta com manta de proteção contra estilhaços e ferramentas.');
+      this.addLog('CONFORME', 'Vítima coberta com manta protetora contra estilhaços e ferramentas.');
     }
 
     if (action.id === 'aph_cervical') {
       if (!this.flags.stabilized) {
         this.victimHealth = Math.max(10, this.victimHealth - 10);
-        this.addLog('FALHA CRÍTICA', 'Socorrista entrou no veículo antes da estabilização primária.', 120, 'safety');
+        this.addLog('FALHA CRÍTICA', 'Acesso interno realizado antes da estabilização do veículo!', 120, 'safety');
         hadIncident = true;
       } else {
-        this.addLog('CONFORME', 'Acesso interno realizado, restrição cervical e avaliação primária concluídas.');
+        this.addLog('CONFORME', 'Restrição cervical e avaliação primária iniciadas.');
       }
       this.flags.aphDone = true;
+    }
+
+    if (action.id === 'reassess_victim') {
+      this.victimHealth = Math.min(100, this.victimHealth + 4);
+      this.addLog('APH', 'Reavaliação contínua da vítima executada (+4% estabilidade).');
     }
 
     if (action.id === 'open_door' || action.id === 'cut_column' || action.id === 'roof_flap' || action.id === 'dash_lift') {
@@ -186,27 +203,29 @@ class SimulationEngine {
       }
       if (!this.flags.foamDone) {
         this.victimHealth = Math.max(10, this.victimHealth - 18);
-        this.addLog('FALHA CRÍTICA', 'Risco de ignição: corte/expansão com combustível não neutralizado!', 150, 'safety');
+        this.addLog('FALHA CRÍTICA', 'Risco de ignição: operação com combustível exposto!', 150, 'safety');
         hadIncident = true;
       }
       if (!this.flags.hvIsolated) {
         this.victimHealth = Math.max(10, this.victimHealth - 22);
-        this.addLog('FALHA CRÍTICA', 'Arco elétrico: intervenção estrutural com alta tensão 400V ativa!', 170, 'safety');
+        this.addLog('FALHA CRÍTICA', 'Risco elétrico: intervenção estrutural com 400V ativo!', 170, 'safety');
         hadIncident = true;
       }
       if (!this.flags.peelPeekDone) {
         this.victimHealth = Math.max(10, this.victimHealth - 14);
-        this.addLog('FALHA CRÍTICA', 'Deflagração pirotécnica: corte/expansão sem Peel & Peek prévio!', 125, 'tech');
+        this.addLog('FALHA CRÍTICA', 'Corte/expansão sem Peel & Peek prévio!', 125, 'tech');
         hadIncident = true;
       }
       if (!this.flags.victimProtected) {
         this.victimHealth = Math.max(10, this.victimHealth - 10);
-        this.addLog('DESVIO', 'Desencarceramento sem proteção física sobre a vítima.', 95, 'aph');
+        this.addLog('DESVIO', 'Manobra estrutural sem manta protetora sobre a vítima.', 95, 'aph');
         hadIncident = true;
       }
 
       this.flags.accessOpened = true;
-      this.addLog('TÉCNICA', `${action.label} executado.`);
+      if (action.id === 'roof_flap') this.flags.roofFlapped = true;
+      if (action.id === 'open_door' || action.id === 'cut_column') this.flags.doorOpened = true;
+      this.addLog('TÉCNICA', `${action.label} concluída.`);
     }
 
     if (action.finishes) {
@@ -215,30 +234,29 @@ class SimulationEngine {
         hadIncident = true;
       }
       if (!this.flags.accessOpened) {
-        this.addLog('DESVIO', 'Extração forçada sem abertura de espaço estrutural adequado.', 110, 'aph');
+        this.addLog('DESVIO', 'Extração sem abertura de espaço estrutural adequado.', 110, 'aph');
         hadIncident = true;
       }
       if (!this.flags.aphDone) {
-        this.addLog('DESVIO', 'Extração iniciada sem restrição cervical / APH prévio.', 90, 'aph');
+        this.addLog('DESVIO', 'Extração sem restrição cervical / APH prévio.', 90, 'aph');
         hadIncident = true;
       }
       if (this.scenario.victimCritical && action.id === 'extract_controlled') {
-        this.addLog('DESVIO', 'Vítima crítica exigia Extração Rápida em vez de manobra demorada.', 75, 'aph');
+        this.addLog('DESVIO', 'Vítima crítica exigia Extração Rápida.', 75, 'aph');
         hadIncident = true;
       }
       if (!this.scenario.victimCritical && action.id === 'extract_rapid') {
-        this.addLog('DESVIO', 'Vítima estável exigia Extração Controlada em ângulo zero.', 65, 'aph');
+        this.addLog('DESVIO', 'Vítima estável exigia Extração Controlada.', 65, 'aph');
         hadIncident = true;
       }
-      if (this.elapsed > 150) {
-        this.addLog('TEMPO', 'Tempo operacional excedeu a meta ideal da ocorrência.', 70, 'efficiency');
+      if (this.elapsed > 140) {
+        this.addLog('TEMPO', 'Tempo operacional acima da janela ideal.', 70, 'efficiency');
       }
 
       this.finished = true;
-      this.addLog('CONCLUSÃO', `Vítima entregue ao suporte médico com ${Math.round(this.victimHealth)}% de estabilidade.`);
+      this.addLog('CONCLUSÃO', `Vítima extraída e entregue com ${Math.round(this.victimHealth)}% de estabilidade.`);
     }
 
-    this.lastEventEffect = hadIncident ? 'incident' : 'ok';
     return hadIncident;
   }
 
@@ -248,13 +266,27 @@ class SimulationEngine {
     const dt = realDelta * this.speed;
     this.elapsed += dt;
 
-    const unmitigatedHazard = !this.flags.sceneSecured || !this.flags.foamDone || !this.flags.hvIsolated;
-    const criticalDecay = this.scenario.victimCritical ? 0.35 : 0.12;
-    if (unmitigatedHazard || this.scenario.victimCritical) {
-      this.victimHealth = Math.max(5, this.victimHealth - dt * (unmitigatedHazard ? 0.32 : criticalDecay));
+    let eventResult = null;
+
+    // Intercorrência dinâmica única por ocorrência após ~14s caso haja risco aberto
+    if (!this.dynamicEventTriggered && this.elapsed >= 14) {
+      this.dynamicEventTriggered = true;
+      if (!this.flags.trafficControlled) {
+        this.addLog('INTERCORRÊNCIA', 'Veículo aproxima-se rápido na faixa adjacente — atenção ao perímetro!', 25, 'safety');
+        eventResult = 'incident';
+      } else if (this.scenario.victimCritical && !this.flags.aphDone) {
+        this.victimHealth = Math.max(10, this.victimHealth - 6);
+        this.addLog('INTERCORRÊNCIA', 'Queda de saturação/pressão da vítima crítica — priorize acesso e APH!', 25, 'aph');
+        eventResult = 'incident';
+      }
     }
 
-    let eventResult = null;
+    const unmitigatedHazard = !this.flags.sceneSecured || !this.flags.foamDone || !this.flags.hvIsolated;
+    const criticalDecay = this.scenario.victimCritical ? 0.34 : 0.10;
+    if (unmitigatedHazard || this.scenario.victimCritical) {
+      this.victimHealth = Math.max(5, this.victimHealth - dt * (unmitigatedHazard ? 0.30 : criticalDecay));
+    }
+
     for (const member of this.crew) {
       if (!member.task) continue;
       member.task.elapsed += dt;
@@ -276,7 +308,7 @@ class SimulationEngine {
       this.pillars.safety = Math.max(0, this.pillars.safety - 80);
     }
     if (!this.flags.sceneSecured) {
-      omissions.push('Sinalização e isolamento do perímetro omitidos (-80 pts)');
+      omissions.push('Posicionamento de cones / isolamento omitidos (-80 pts)');
       this.pillars.safety = Math.max(0, this.pillars.safety - 80);
     }
     if (!this.flags.battery12Done) {
