@@ -2,6 +2,8 @@
   let engine = null;
   let selectedZone = 'scene';
   let lastFrame = performance.now();
+  let quizFilter = 'Todos';
+  let quizList = [...QUESTIONS];
   let quizIndex = 0;
 
   const screens = {
@@ -21,7 +23,7 @@
     toast.textContent = msg;
     toast.classList.remove('hidden');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toast.classList.add('hidden'), 2400);
+    showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
   }
 
   function renderMenu() {
@@ -33,14 +35,38 @@
       card.className = 'scenario-card';
       card.innerHTML = `
         <div>
+          <span class="badge">${sc.level}</span>
           <h3>${sc.title}</h3>
           <p>${sc.summary}</p>
         </div>
-        <button type="button" class="btn btn-primary">Iniciar Cenário</button>
+        <button type="button" class="btn btn-primary">Iniciar Ocorrência</button>
       `;
-      card.querySelector('button').addEventListener('click', () => startScenario(sc.id));
+      card.querySelector('button').addEventListener('click', () => {
+        SoundFX.click();
+        startScenario(sc.id);
+      });
       list.appendChild(card);
     });
+  }
+
+  function openScenarioModal() {
+    const modal = document.getElementById('modal-scenarios');
+    const list = document.getElementById('modal-scenario-list');
+    list.innerHTML = '';
+
+    SCENARIOS.forEach(sc => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'action-btn';
+      btn.innerHTML = `<strong>${sc.title}</strong><small>${sc.level}</small>`;
+      btn.addEventListener('click', () => {
+        modal.classList.add('hidden');
+        startScenario(sc.id);
+      });
+      list.appendChild(btn);
+    });
+
+    modal.classList.remove('hidden');
   }
 
   function startScenario(id) {
@@ -48,9 +74,10 @@
     engine = new SimulationEngine(sc);
     selectedZone = 'scene';
     document.getElementById('sim-scenario-title').textContent = sc.title;
+    document.getElementById('btn-speed').textContent = '1x';
     showScreen('sim');
     selectZone('scene');
-    renderAll();
+    renderSim();
   }
 
   function selectZone(zone) {
@@ -65,31 +92,37 @@
     });
 
     const labels = {
-      scene: 'Cena e Perímetro',
+      scene: 'Cena, Perímetro e Prevenção',
       chassis: 'Estabilização e Base',
       hood: 'Capô e Sistemas de Energia',
-      structure: 'Portas, Colunas e Acesso',
-      victim: 'Vítima e Extração'
+      glass: 'Gerenciamento de Vidros',
+      structure: 'Estrutura, Portas, Colunas e Teto',
+      victim: 'APH e Extração da Vítima'
     };
 
     document.getElementById('drawer-title').textContent = labels[zone] || 'Área';
     document.getElementById('drawer-status').textContent = engine.flags.sizeupDone
-      ? 'Size-up concluído • Escolha a próxima manobra'
-      : 'Riscos podem estar ocultos até o dimensionamento';
+      ? engine.scenario.revealedNotes[zone]
+      : 'Riscos detalhados ocultos — realize o Dimensionamento 360° ou aja sob sua avaliação.';
 
     const container = document.getElementById('drawer-actions');
     container.innerHTML = '';
 
     const actions = engine.scenario.actionsByZone[zone] || [];
     actions.forEach(act => {
+      const done = engine.completedIds.has(act.id);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'action-btn';
-      btn.innerHTML = `<strong>${act.label}</strong><small>Tempo estimado: ${act.time}s</small>`;
+      btn.className = `action-btn ${done ? 'done' : ''}`;
+      btn.innerHTML = `
+        <strong>${done ? '✓ ' : ''}${act.label}</strong>
+        <small>${act.role} • ${act.time}s</small>
+      `;
       btn.addEventListener('click', () => {
+        SoundFX.click();
         const res = engine.assignAction(act);
         if (!res.ok) showToast(res.message);
-        renderAll();
+        renderSim();
       });
       container.appendChild(btn);
     });
@@ -101,11 +134,28 @@
 
     engine.crew.forEach(m => {
       const div = document.createElement('div');
-      div.className = 'crew-item';
+      div.className = `crew-item ${m.task ? 'busy' : ''}`;
+      div.title = m.task ? 'Toque para cancelar esta tarefa' : 'Militar disponível';
+
+      const pct = m.task ? Math.min(100, (m.task.elapsed / m.task.duration) * 100) : 0;
       const statusText = m.task
         ? `${m.task.action.label} (${Math.ceil(m.task.duration - m.task.elapsed)}s)`
         : 'Disponível';
-      div.innerHTML = `<strong>${m.name}</strong><small>${statusText}</small>`;
+
+      div.innerHTML = `
+        <strong>${m.name}</strong>
+        <small>${statusText}</small>
+        ${m.task ? `<div class="crew-progress" style="width:${pct}%"></div>` : ''}
+      `;
+
+      div.addEventListener('click', () => {
+        if (engine.cancelMemberTask(m.id)) {
+          SoundFX.click();
+          showToast(`Tarefa de ${m.name} cancelada.`);
+          renderSim();
+        }
+      });
+
       bar.appendChild(div);
     });
   }
@@ -115,17 +165,20 @@
     const items = [];
 
     if (engine.flags.sceneSecured) {
-      items.push('<rect x="44" y="44" width="712" height="332" rx="14" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="10 6" />');
+      items.push('<rect x="204" y="40" width="578" height="350" rx="14" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="10 6" />');
     }
-    if (engine.flags.foamDone && engine.scenario.hasFuelHazard) {
-      items.push('<ellipse cx="520" cy="210" rx="44" ry="26" fill="#e2e8f0" fill-opacity="0.35" />');
+    if (engine.scenario.hasFuelHazard && !engine.flags.foamDone) {
+      items.push('<ellipse cx="600" cy="215" rx="42" ry="26" fill="#f59e0b" fill-opacity="0.32" />');
+    }
+    if (engine.scenario.hasFuelHazard && engine.flags.foamDone) {
+      items.push('<ellipse cx="600" cy="215" rx="48" ry="30" fill="#f8fafc" fill-opacity="0.45" />');
     }
     if (engine.flags.stabilized) {
-      items.push('<rect x="268" y="106" width="24" height="12" fill="#22c55e" />');
-      items.push('<rect x="268" y="302" width="24" height="12" fill="#22c55e" />');
+      items.push('<rect x="348" y="100" width="28" height="12" rx="3" fill="#22c55e" />');
+      items.push('<rect x="348" y="318" width="28" height="12" rx="3" fill="#22c55e" />');
     }
     if (engine.flags.victimProtected) {
-      items.push('<circle cx="395" cy="210" r="30" fill="none" stroke="#38bdf8" stroke-width="3" />');
+      items.push('<circle cx="480" cy="215" r="34" fill="none" stroke="#38bdf8" stroke-width="3" />');
     }
 
     layer.innerHTML = items.join('');
@@ -146,14 +199,11 @@
 
     renderCrew();
     renderEffects();
+    selectZone(selectedZone);
 
     if (engine.finished) {
       openDebrief();
     }
-  }
-
-  function renderAll() {
-    renderSim();
   }
 
   function openDebrief() {
@@ -169,6 +219,15 @@
       <div class="pillar-box"><small>Eficiência</small><strong>${report.pillars.efficiency}/250</strong></div>
     `;
 
+    const omBox = document.getElementById('debrief-omissions-box');
+    const omList = document.getElementById('debrief-omissions');
+    if (report.omissions.length > 0) {
+      omBox.classList.remove('hidden');
+      omList.innerHTML = report.omissions.map(o => `<li>${o}</li>`).join('');
+    } else {
+      omBox.classList.add('hidden');
+    }
+
     const logEl = document.getElementById('debrief-log');
     logEl.innerHTML = report.logs
       .map(l => `<li><strong>[${l.time}] ${l.tag}:</strong> ${l.text}${l.penalty ? ` (-${l.penalty} pts)` : ''}</li>`)
@@ -177,9 +236,21 @@
     showScreen('debrief');
   }
 
+  function applyQuizFilter(level) {
+    quizFilter = level;
+    quizList = level === 'Todos' ? [...QUESTIONS] : QUESTIONS.filter(q => q.level === level);
+    quizIndex = 0;
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.level === level);
+    });
+
+    renderQuiz();
+  }
+
   function renderQuiz() {
-    const item = QUESTIONS[quizIndex];
-    document.getElementById('quiz-progress').textContent = `${quizIndex + 1} / ${QUESTIONS.length}`;
+    const item = quizList[quizIndex];
+    document.getElementById('quiz-progress').textContent = `${quizIndex + 1} / ${quizList.length}`;
 
     const container = document.getElementById('quiz-container');
     container.innerHTML = `
@@ -202,19 +273,23 @@
           if (i === item.answer) b.classList.add('correct');
           else if (i === idx) b.classList.add('wrong');
         });
+
+        if (idx === item.answer) SoundFX.ok();
+        else SoundFX.alert();
+
         const fb = document.getElementById('quiz-feedback');
         fb.textContent = item.explain;
         fb.classList.remove('hidden');
 
         const nextBtn = document.getElementById('btn-next-q');
-        nextBtn.textContent = quizIndex < QUESTIONS.length - 1 ? 'Próxima Questão' : 'Reiniciar Trilha';
+        nextBtn.textContent = quizIndex < quizList.length - 1 ? 'Próxima Questão' : 'Reiniciar Bloco';
         nextBtn.classList.remove('hidden');
       });
       optsBox.appendChild(btn);
     });
 
     document.getElementById('btn-next-q').addEventListener('click', () => {
-      quizIndex = (quizIndex + 1) % QUESTIONS.length;
+      quizIndex = (quizIndex + 1) % quizList.length;
       renderQuiz();
     });
   }
@@ -222,8 +297,16 @@
   function bindEvents() {
     document.querySelectorAll('.zone-target, .zone-pill').forEach(el => {
       el.addEventListener('click', () => {
-        if (engine) selectZone(el.dataset.zone);
+        if (engine) {
+          SoundFX.click();
+          selectZone(el.dataset.zone);
+        }
       });
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', e => {
+      const on = SoundFX.toggle();
+      e.currentTarget.textContent = on ? 'Som: ON' : 'Som: OFF';
     });
 
     document.getElementById('btn-speed').addEventListener('click', e => {
@@ -232,6 +315,11 @@
       const next = order[(order.indexOf(engine.speed) + 1) % order.length];
       engine.speed = next;
       e.currentTarget.textContent = next === 0 ? 'Pausa' : `${next}x`;
+    });
+
+    document.getElementById('btn-switch-scenario').addEventListener('click', openScenarioModal);
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+      document.getElementById('modal-scenarios').classList.add('hidden');
     });
 
     document.getElementById('btn-reset').addEventListener('click', () => {
@@ -253,9 +341,12 @@
     });
 
     document.getElementById('btn-open-quiz').addEventListener('click', () => {
-      quizIndex = 0;
-      renderQuiz();
+      applyQuizFilter('Todos');
       showScreen('quiz');
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyQuizFilter(btn.dataset.level));
     });
 
     document.getElementById('btn-quiz-back').addEventListener('click', () => {
@@ -266,10 +357,23 @@
   function loop(now) {
     const dt = Math.min(0.25, (now - lastFrame) / 1000);
     lastFrame = now;
+
     if (engine && screens.sim.classList.contains('active')) {
-      engine.tick(dt);
+      const result = engine.tick(dt);
+      if (result === 'incident') {
+        SoundFX.alert();
+        const svg = document.getElementById('scene-svg');
+        svg.classList.remove('shake');
+        void svg.offsetWidth;
+        svg.classList.add('shake');
+        const lastLog = engine.logs[engine.logs.length - 1];
+        if (lastLog) showToast(`${lastLog.tag}: ${lastLog.text}`);
+      } else if (result === 'ok') {
+        SoundFX.ok();
+      }
       renderSim();
     }
+
     requestAnimationFrame(loop);
   }
 
