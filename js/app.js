@@ -5,6 +5,7 @@
   let quizList = [...QUESTIONS];
   let quizIndex = 0;
   let lastCrewSignature = '';
+  let lastLogCount = 0;
 
   const screens = {
     menu: document.getElementById('screen-menu'),
@@ -23,7 +24,7 @@
     toast.textContent = msg;
     toast.classList.remove('hidden');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+    showToast._t = setTimeout(() => toast.classList.add('hidden'), 2800);
   }
 
   function renderMenu() {
@@ -74,11 +75,13 @@
     engine = new SimulationEngine(sc);
     selectedZone = 'scene';
     lastCrewSignature = '';
+    lastLogCount = 0;
     document.getElementById('sim-scenario-title').textContent = sc.title;
     document.getElementById('btn-speed').textContent = '1x';
     showScreen('sim');
     selectZone('scene');
     renderCrew(true);
+    renderLiveFeed(true);
     renderSim();
   }
 
@@ -94,11 +97,11 @@
     });
 
     const labels = {
-      scene: 'Cena, Perímetro e Prevenção',
+      scene: 'Cena, Cones e Riscos',
       chassis: 'Estabilização e Base',
       hood: 'Capô e Sistemas de Energia',
       glass: 'Gerenciamento de Vidros',
-      structure: 'Estrutura, Portas, Colunas e Teto',
+      structure: 'Estrutura, Colunas e Teto',
       victim: 'APH e Extração da Vítima'
     };
 
@@ -113,13 +116,13 @@
     const actions = engine.scenario.actionsByZone[zone] || [];
     actions.forEach(act => {
       const done = engine.completedIds.has(act.id);
-      const inProgress = engine.crew.some(m => m.task && m.task.action.id === act.id);
+      const activeMember = engine.crew.find(m => m.task && m.task.action.id === act.id);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `action-btn ${done ? 'done' : ''}`;
+      btn.className = `action-btn ${done ? 'done' : ''} ${activeMember ? 'active-task' : ''}`;
       btn.innerHTML = `
-        <strong>${done ? '✓ ' : inProgress ? '⏳ ' : ''}${act.label}</strong>
-        <small>${act.role} • ${act.time}s${inProgress ? ' (Em andamento)' : ''}</small>
+        <strong>${done ? '✓ ' : activeMember ? '⏳ ' : ''}${act.label}</strong>
+        <small>${act.role} • ${act.time}s${activeMember ? ` (${activeMember.name})` : ''}</small>
       `;
       btn.addEventListener('click', () => {
         SoundFX.click();
@@ -127,8 +130,10 @@
         if (!res.ok) {
           showToast(res.message);
         } else {
+          showToast(`${res.member.name}: ${act.label} (${act.time}s)`);
           selectZone(selectedZone);
           renderCrew(true);
+          renderLiveFeed(true);
         }
       });
       container.appendChild(btn);
@@ -137,7 +142,7 @@
 
   function renderCrew(force = false) {
     const signature = engine.crew
-      .map(m => `${m.id}:${m.task ? `${m.task.action.id}-${Math.ceil(m.task.duration - m.task.elapsed)}` : 'free'}`)
+      .map(m => `${m.id}:${m.task ? `${m.task.action.id}-${Math.ceil(m.task.duration - m.task.elapsed)}-${Math.round((m.task.elapsed / m.task.duration) * 20)}` : 'free'}`)
       .join('|');
 
     if (!force && signature === lastCrewSignature) return;
@@ -153,7 +158,7 @@
 
       const pct = m.task ? Math.min(100, (m.task.elapsed / m.task.duration) * 100) : 0;
       const statusText = m.task
-        ? `${m.task.action.label} (${Math.ceil(m.task.duration - m.task.elapsed)}s)`
+        ? `${m.task.action.label} (${Math.max(1, Math.ceil(m.task.duration - m.task.elapsed))}s)`
         : 'Disponível';
 
       div.innerHTML = `
@@ -168,6 +173,7 @@
           showToast(`Tarefa de ${m.name} cancelada.`);
           selectZone(selectedZone);
           renderCrew(true);
+          renderLiveFeed(true);
         }
       });
 
@@ -175,25 +181,100 @@
     });
   }
 
+  function renderLiveFeed(force = false) {
+    if (!force && engine.logs.length === lastLogCount) return;
+    lastLogCount = engine.logs.length;
+
+    const feedList = document.getElementById('live-feed-list');
+    const recent = engine.logs.slice(-6).reverse();
+    feedList.innerHTML = recent
+      .map(l => `<li><strong>[${l.time}]</strong> ${l.text}</li>`)
+      .join('');
+  }
+
+  function drawCone(x, y) {
+    return `
+      <g transform="translate(${x}, ${y})">
+        <rect x="-8" y="4" width="16" height="4" rx="1.5" fill="#0f172a" />
+        <polygon points="0,-10 -6,5 6,5" fill="#f97316" stroke="#fed7aa" stroke-width="0.9" />
+        <line x1="-3.5" y1="-1" x2="3.5" y2="-1" stroke="#fff" stroke-width="1.6" />
+      </g>
+    `;
+  }
+
+  function renderVehiclePose() {
+    const vehGroup = document.getElementById('vehicle-root');
+    const roofEl = document.getElementById('veh-roof');
+    const windshieldEl = document.getElementById('veh-windshield');
+    const wheelsEl = document.getElementById('veh-wheels');
+
+    if (engine.scenario.position === 'tombado_90') {
+      vehGroup.setAttribute('transform', 'translate(355, 112) rotate(-18 172 100)');
+      wheelsEl.setAttribute('opacity', '0.45');
+    } else if (engine.scenario.id === 'hibrido_400v') {
+      vehGroup.setAttribute('transform', 'translate(355, 115) rotate(6 172 100)');
+      wheelsEl.setAttribute('opacity', '1');
+    } else {
+      vehGroup.setAttribute('transform', 'translate(355, 118)');
+      wheelsEl.setAttribute('opacity', '1');
+    }
+
+    roofEl.setAttribute('fill', engine.flags.roofFlapped ? '#0f172a' : '#1e293b');
+    roofEl.setAttribute('stroke', engine.flags.roofFlapped ? '#38bdf8' : '#64748b');
+    windshieldEl.setAttribute('opacity', engine.flags.glassManaged ? '0.22' : '1');
+  }
+
   function renderEffects() {
+    renderVehiclePose();
     const layer = document.getElementById('effects-layer');
     const items = [];
 
+    // Giroflex animado na viatura
+    const paused = engine.speed === 0 || engine.finished;
+    const blinkClass = paused ? '' : 'beacon-blink';
+    items.push(`<circle cx="128" cy="158" r="14" fill="#ef4444" fill-opacity="0.22" class="${blinkClass}" />`);
+    items.push(`<circle cx="118" cy="202" r="14" fill="#38bdf8" fill-opacity="0.22" class="${blinkClass}" />`);
+
+    // Cones de sinalização na via
     if (engine.flags.sceneSecured) {
-      items.push('<rect x="204" y="40" width="578" height="350" rx="14" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="10 6" />');
+      const coneCoords = [
+        [210, 62], [275, 62], [340, 62], [405, 62],
+        [210, 378], [275, 378], [340, 378], [405, 378]
+      ];
+      coneCoords.forEach(([cx, cy]) => items.push(drawCone(cx, cy)));
+      items.push('<rect x="204" y="54" width="620" height="332" rx="14" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="10 6" />');
     }
+
+    // Vazamento de combustível e manta de espuma
     if (engine.scenario.hasFuelHazard && !engine.flags.foamDone) {
-      items.push('<ellipse cx="600" cy="215" rx="42" ry="26" fill="#f59e0b" fill-opacity="0.32" />');
+      items.push('<ellipse cx="670" cy="220" rx="44" ry="26" fill="#f59e0b" fill-opacity="0.34" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3" />');
+      items.push('<text x="670" y="224" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="800">COMBUSTÍVEL</text>');
     }
     if (engine.scenario.hasFuelHazard && engine.flags.foamDone) {
-      items.push('<ellipse cx="600" cy="215" rx="48" ry="30" fill="#f8fafc" fill-opacity="0.45" />');
+      items.push('<ellipse cx="670" cy="220" rx="50" ry="30" fill="#f8fafc" fill-opacity="0.45" stroke="#e2e8f0" stroke-width="1.5" />');
+      items.push('<text x="670" y="224" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="800">ESPUMA LGE</text>');
     }
+
+    // Indicador de isolamento 400V
+    if (engine.scenario.hasHighVoltage) {
+      const hvColor = engine.flags.hvIsolated ? '#22c55e' : '#f97316';
+      items.push(`<rect x="615" y="92" width="108" height="20" rx="6" fill="#0f172a" stroke="${hvColor}" stroke-width="1.8" />`);
+      items.push(`<text x="669" y="105" text-anchor="middle" fill="${hvColor}" font-size="9" font-weight="800">${engine.flags.hvIsolated ? 'HV 400V ISOLADO' : 'RISCO HV 400V'}</text>`);
+    }
+
+    // Calços / Escoras estruturais
     if (engine.flags.stabilized) {
-      items.push('<rect x="348" y="100" width="28" height="12" rx="3" fill="#22c55e" />');
-      items.push('<rect x="348" y="318" width="28" height="12" rx="3" fill="#22c55e" />');
+      items.push('<rect x="405" y="104" width="24" height="10" rx="2" fill="#22c55e" />');
+      items.push('<rect x="405" y="324" width="24" height="10" rx="2" fill="#22c55e" />');
     }
+    if (engine.flags.strutsInstalled) {
+      items.push('<line x1="430" y1="92" x2="485" y2="145" stroke="#38bdf8" stroke-width="4" />');
+      items.push('<line x1="590" y1="92" x2="540" y2="145" stroke="#38bdf8" stroke-width="4" />');
+    }
+
+    // Manta de proteção sobre vítima
     if (engine.flags.victimProtected) {
-      items.push('<circle cx="480" cy="215" r="34" fill="none" stroke="#38bdf8" stroke-width="3" />');
+      items.push('<rect x="482" y="152" width="60" height="116" rx="10" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-width="2" />');
     }
 
     layer.innerHTML = items.join('');
@@ -206,6 +287,11 @@
     const secs = String(Math.floor(engine.elapsed % 60)).padStart(2, '0');
     document.getElementById('sim-clock').textContent = `${mins}:${secs}`;
 
+    const phaseEl = document.getElementById('sim-phase-tag');
+    const safeZone = engine.flags.sceneSecured && engine.flags.foamDone && engine.flags.hvIsolated;
+    phaseEl.textContent = safeZone ? 'ZONA CONTROLADA' : 'ZONA QUENTE ATIVA';
+    phaseEl.classList.toggle('safe', safeZone);
+
     const hp = Math.round(engine.victimHealth);
     const fill = document.getElementById('sim-vital-fill');
     fill.style.width = `${hp}%`;
@@ -213,6 +299,7 @@
     document.getElementById('sim-vital-text').textContent = `${hp}%`;
 
     renderCrew(false);
+    renderLiveFeed(false);
     renderEffects();
 
     if (engine.finished) {
@@ -383,10 +470,12 @@
         if (lastLog) showToast(`${lastLog.tag}: ${lastLog.text}`);
         selectZone(selectedZone);
         renderCrew(true);
+        renderLiveFeed(true);
       } else if (result === 'ok') {
         SoundFX.ok();
         selectZone(selectedZone);
         renderCrew(true);
+        renderLiveFeed(true);
       }
       renderSim();
     }
