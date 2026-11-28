@@ -29,13 +29,13 @@ html, body {
 .screen {
   display: none !important;
   min-height: 100dvh;
-  padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+  padding: max(12px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
 }
 
 .screen.active {
   display: flex !important;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .hidden {
@@ -83,7 +83,7 @@ html, body {
 }
 
 .scenario-card h3 {
-  margin: 0 0 6px;
+  margin: 6px 0;
   font-size: 17px;
 }
 
@@ -120,11 +120,17 @@ html, body {
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 7px 10px;
+  padding: 6px 10px;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  min-height: 36px;
+  min-height: 34px;
+}
+
+.btn-chip.active {
+  background: var(--accent);
+  color: #06101a;
+  border-color: var(--accent);
 }
 
 .btn-danger {
@@ -140,7 +146,7 @@ html, body {
   margin-top: auto;
 }
 
-/* Simulação */
+/* Cabeçalho Simulação */
 .sim-header, .quiz-header {
   display: flex;
   flex-wrap: wrap;
@@ -150,13 +156,23 @@ html, body {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 8px 12px;
 }
 
 .sim-title-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+
+.clock-pill {
+  background: #0b1017;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .sim-vitals {
@@ -167,7 +183,7 @@ html, body {
 }
 
 .vital-bar {
-  width: 84px;
+  width: 82px;
   height: 8px;
   background: #0b1017;
   border-radius: 999px;
@@ -183,21 +199,30 @@ html, body {
 
 .sim-controls {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
+/* Guarnição */
 .crew-bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  gap: 6px;
 }
 
 .crew-item {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 8px;
+  padding: 7px 8px;
   font-size: 12px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.crew-item.busy {
+  border-color: rgba(56, 189, 248, 0.5);
 }
 
 .crew-item small {
@@ -208,14 +233,23 @@ html, body {
   text-overflow: ellipsis;
 }
 
+.crew-progress {
+  height: 3px;
+  background: var(--accent);
+  margin-top: 5px;
+  border-radius: 999px;
+  transition: width 0.15s linear;
+}
+
+/* Palco SVG */
 .stage-area {
   position: relative;
   flex: 1;
-  min-height: 260px;
+  min-height: 240px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 10px;
+  padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -224,8 +258,18 @@ html, body {
 .scene-svg {
   width: 100%;
   flex: 1;
-  max-height: 360px;
+  max-height: 340px;
   border-radius: 10px;
+}
+
+.scene-svg.shake {
+  animation: shake 0.35s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
 }
 
 .zone-target {
@@ -249,7 +293,7 @@ html, body {
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 7px 12px;
+  padding: 6px 11px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -262,7 +306,7 @@ html, body {
 }
 
 .alert-toast {
-  background: rgba(239, 68, 68, 0.92);
+  background: rgba(239, 68, 68, 0.94);
   color: #fff;
   padding: 8px 12px;
   border-radius: 10px;
@@ -279,9 +323,10 @@ html, body {
 
 .drawer-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 10px;
   font-size: 13px;
 }
@@ -308,6 +353,10 @@ html, body {
   min-height: 48px;
 }
 
+.action-btn.done {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
 .action-btn strong {
   display: block;
   font-size: 13px;
@@ -318,7 +367,43 @@ html, body {
   font-size: 11px;
 }
 
-/* Debrief & Quiz */
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 10, 16, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 440px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Debriefing e Questões */
 .debrief-card, .quiz-card {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -331,7 +416,7 @@ html, body {
 
 .pillars-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 8px;
 }
 
@@ -341,6 +426,19 @@ html, body {
   padding: 10px;
 }
 
+.omissions-box {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.omissions-box h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #fecaca;
+}
+
 .log-list {
   margin: 0;
   padding-left: 18px;
@@ -348,6 +446,12 @@ html, body {
   flex-direction: column;
   gap: 6px;
   font-size: 13px;
+}
+
+.quiz-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .quiz-options {
