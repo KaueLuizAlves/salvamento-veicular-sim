@@ -2,9 +2,9 @@
   let engine = null;
   let selectedZone = 'scene';
   let lastFrame = performance.now();
-  let quizFilter = 'Todos';
   let quizList = [...QUESTIONS];
   let quizIndex = 0;
+  let lastCrewSignature = '';
 
   const screens = {
     menu: document.getElementById('screen-menu'),
@@ -73,10 +73,12 @@
     const sc = SCENARIOS.find(s => s.id === id) || SCENARIOS[0];
     engine = new SimulationEngine(sc);
     selectedZone = 'scene';
+    lastCrewSignature = '';
     document.getElementById('sim-scenario-title').textContent = sc.title;
     document.getElementById('btn-speed').textContent = '1x';
     showScreen('sim');
     selectZone('scene');
+    renderCrew(true);
     renderSim();
   }
 
@@ -111,31 +113,43 @@
     const actions = engine.scenario.actionsByZone[zone] || [];
     actions.forEach(act => {
       const done = engine.completedIds.has(act.id);
+      const inProgress = engine.crew.some(m => m.task && m.task.action.id === act.id);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `action-btn ${done ? 'done' : ''}`;
       btn.innerHTML = `
-        <strong>${done ? '✓ ' : ''}${act.label}</strong>
-        <small>${act.role} • ${act.time}s</small>
+        <strong>${done ? '✓ ' : inProgress ? '⏳ ' : ''}${act.label}</strong>
+        <small>${act.role} • ${act.time}s${inProgress ? ' (Em andamento)' : ''}</small>
       `;
       btn.addEventListener('click', () => {
         SoundFX.click();
         const res = engine.assignAction(act);
-        if (!res.ok) showToast(res.message);
-        renderSim();
+        if (!res.ok) {
+          showToast(res.message);
+        } else {
+          selectZone(selectedZone);
+          renderCrew(true);
+        }
       });
       container.appendChild(btn);
     });
   }
 
-  function renderCrew() {
+  function renderCrew(force = false) {
+    const signature = engine.crew
+      .map(m => `${m.id}:${m.task ? `${m.task.action.id}-${Math.ceil(m.task.duration - m.task.elapsed)}` : 'free'}`)
+      .join('|');
+
+    if (!force && signature === lastCrewSignature) return;
+    lastCrewSignature = signature;
+
     const bar = document.getElementById('crew-bar');
     bar.innerHTML = '';
 
     engine.crew.forEach(m => {
       const div = document.createElement('div');
       div.className = `crew-item ${m.task ? 'busy' : ''}`;
-      div.title = m.task ? 'Toque para cancelar esta tarefa' : 'Militar disponível';
+      div.title = m.task ? 'Clique para cancelar esta tarefa' : 'Militar disponível';
 
       const pct = m.task ? Math.min(100, (m.task.elapsed / m.task.duration) * 100) : 0;
       const statusText = m.task
@@ -152,7 +166,8 @@
         if (engine.cancelMemberTask(m.id)) {
           SoundFX.click();
           showToast(`Tarefa de ${m.name} cancelada.`);
-          renderSim();
+          selectZone(selectedZone);
+          renderCrew(true);
         }
       });
 
@@ -197,9 +212,8 @@
     fill.style.background = hp > 60 ? '#22c55e' : hp > 35 ? '#f59e0b' : '#ef4444';
     document.getElementById('sim-vital-text').textContent = `${hp}%`;
 
-    renderCrew();
+    renderCrew(false);
     renderEffects();
-    selectZone(selectedZone);
 
     if (engine.finished) {
       openDebrief();
@@ -237,7 +251,6 @@
   }
 
   function applyQuizFilter(level) {
-    quizFilter = level;
     quizList = level === 'Todos' ? [...QUESTIONS] : QUESTIONS.filter(q => q.level === level);
     quizIndex = 0;
 
@@ -368,8 +381,12 @@
         svg.classList.add('shake');
         const lastLog = engine.logs[engine.logs.length - 1];
         if (lastLog) showToast(`${lastLog.tag}: ${lastLog.text}`);
+        selectZone(selectedZone);
+        renderCrew(true);
       } else if (result === 'ok') {
         SoundFX.ok();
+        selectZone(selectedZone);
+        renderCrew(true);
       }
       renderSim();
     }
