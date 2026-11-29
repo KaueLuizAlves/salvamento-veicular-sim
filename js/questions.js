@@ -2,360 +2,392 @@ const QUESTIONS = [
   // BÁSICO (1-8)
   {
     level: 'Básico',
-    q: '1. Segundo o POP-SAR-3201.1 do CBMPR, qual é o tempo máximo ideal compreendido pelo "Período de Ouro" desde o acidente até o tratamento hospitalar definitivo?',
+    q: 'No POP-SAR-3201.1 (CBMPR), qual é a composição padrão da guarnição no ABTR e no AA?',
     options: [
-      '30 minutos',
-      '1 hora (60 minutos)',
-      '2 horas'
-    ],
-    answer: 1,
-    explain: 'POP-SAR-3201.1 (Glossário): O Período de Ouro tem tempo máximo ideal de 1 hora desde o momento do trauma até o atendimento médico/cirúrgico definitivo.'
-  },
-  {
-    level: 'Básico',
-    q: '2. Qual a composição padrão da guarnição de Salvamento Veicular prevista no item 3.1 do POP-SAR-3201.1?',
-    options: [
-      'ABTR (Condutor, Chefe de Socorro, Resgatista 1, Resgatista 2) + AA (Socorrista 1, Socorrista 2)',
-      'Apenas 2 socorristas em uma ambulância básica',
-      'Apenas o Condutor e o Chefe de Socorro sem equipe de APH'
+      'ABTR: Chefe de Socorro, Condutor ABTR, Resgatista 1 e Resgatista 2; AA: Socorrista 1 e Socorrista 2.',
+      'ABTR: Chefe de Socorro, Socorrista 1 e Socorrista 2; AA: Condutor ABTR, Resgatista 1 e Resgatista 2.',
+      'ABTR: apenas Condutor ABTR e Resgatista 1; AA: Chefe de Socorro e Resgatista 2.',
+      'ABTR: Chefe de Socorro e Resgatista 1; AA: Condutor ABTR, Resgatista 2 e Socorristas.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 3.1): O escalão padrão envolve o ABTR com 4 militares e a viatura de APH (AA) com 2 socorristas.'
+    explain: 'A guarnição padrão compreende o ABTR (Chefe de Socorro, Condutor ABTR, Resgatista 1 e Resgatista 2) atuando de forma integrada ao AA (Socorrista 1 e Socorrista 2).'
   },
   {
     level: 'Básico',
-    q: '3. Qual diferença específica de EPI o POP-SAR-3201.1 estabelece para o Socorrista em relação ao Resgatista?',
+    q: 'Quais são as distâncias de referência para Zona Quente e Zona Morna na 1ª Fase do Método SAVER?',
     options: [
-      'O Socorrista não precisa usar capacete nem óculos de proteção',
-      'Usar roupa mínimo nível D com manga comprida sempre abaixada, ao menos dois pares de luvas de procedimento sob a luva de salvamento e lanterna de cabeça',
-      'O Socorrista deve usar apenas luvas de procedimento sem luva de salvamento durante toda a ocorrência'
+      'Zona Quente: 10 m; Zona Morna: 20 m.',
+      'Zona Quente: 5 m; Zona Morna: 10 m.',
+      'Zona Quente: 3 m; Zona Morna: 6 m.',
+      'Zona Quente: 15 m; Zona Morna: 30 m.'
     ],
     answer: 1,
-    explain: 'POP-SAR-3201.1 (Item 2.1.2): O Socorrista utiliza no mínimo roupa nível D com manga abaixada, pelo menos 2 pares de luvas de procedimento sob a luva de salvamento e lanterna de cabeça.'
+    explain: 'Na organização perimetral da cena, consideram-se Zona Quente (5 m), Zona Morna (10 m) e Zona Fria externa.'
   },
   {
     level: 'Básico',
-    q: '4. Qual é o raio aproximado da Zona Quente (área de atuação) em torno dos veículos envolvidos segundo o POP-SAR-3201.1?',
+    q: 'Qual é a sequência correta das 6 fases do Método SAVER?',
     options: [
-      '5 metros em torno dos veículos envolvidos',
-      '15 metros em torno dos veículos',
-      '50 metros em torno dos veículos'
-    ],
-    answer: 0,
-    explain: 'POP-SAR-3201.1 (Glossário): A Zona Quente é um círculo imaginário com distância de 5 metros em torno dos veículos envolvidos, restrita aos operadores diretos.'
-  },
-  {
-    level: 'Básico',
-    q: '5. Onde deve ser mantido o Palco de Materiais (FEAs) durante a operação de salvamento veicular?',
-    options: [
-      'Colado na porta do veículo acidentado dentro da Zona Quente',
-      'Na Zona Morna (aproximadamente 10 metros após a Zona Quente), delimitando o círculo interior',
-      'Dentro da cabine do caminhão ABTR'
+      'Estabilização -> Reconhecimento -> Acesso -> Atendimento -> Criação de Espaço -> Extração.',
+      'Reconhecimento e Gerenciamento de Riscos -> Estabilização -> Abertura de Acesso -> Atendimento à Vítima -> Criação de Espaço -> Extração.',
+      'Reconhecimento -> Acesso -> Estabilização -> Criação de Espaço -> Atendimento -> Extração.',
+      'Estabilização -> Acesso -> Reconhecimento -> Atendimento -> Extração -> Criação de Espaço.'
     ],
     answer: 1,
-    explain: 'POP-SAR-3201.1 (Glossário - Zona Morna): O Palco de Materiais deve ser mantido na Zona Morna, delimitando o círculo interior.'
+    explain: 'A sequência doutrinária do SAVER inicia em Reconhecimento e Gerenciamento de Riscos, segue para Estabilização, Abertura de Acesso, Atendimento à Vítima, Criação de Espaço e encerra na Extração.'
   },
   {
     level: 'Básico',
-    q: '6. Como deve ser estacionada a viatura ABTR ao chegar na cena de um acidente em rodovia?',
+    q: 'Na 3ª Fase (Abertura de Acesso), por onde deve ocorrer preferencialmente o acesso inicial para primeiro contato com a vítima?',
     options: [
-      'Em Posição de Sacrifício (ângulo defensivo), protegendo a equipe e a cena contra o fluxo de tráfego',
-      'À frente do veículo acidentado, deixando a traseira do acidente desprotegida',
-      'No acostamento oposto sem sinalização luminosa'
+      'Pelo ponto mais distante da vítima, reduzindo riscos e estilhaços sobre ela.',
+      'Sempre cortando o teto antes de qualquer verificação.',
+      'Pelo ponto mais próximo ao impacto principal, sem avaliar vidros.',
+      'Pela abertura do porta-malas em qualquer colisão frontal.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 3.3.1): O Condutor ABTR estaciona a viatura de maneira segura e adequada em Posição de Sacrifício.'
+    explain: 'O acesso inicial prioriza o ponto mais distante da vítima para reduzir o risco de estilhaços ou agravamento durante a entrada.'
   },
   {
     level: 'Básico',
-    q: '7. Em acidentes automobilísticos em vias de trânsito rápido e rodovias, mesmo sem confirmação inicial de vítima presa na triagem do COBOM, qual escalão deve ser acionado?',
+    q: 'O que define o "Período de Ouro" (Golden Hour) na atenção ao trauma veicular?',
     options: [
-      'Apenas uma viatura administrativa',
-      'O escalão de socorro completo (ABTR + AA), devido ao risco de acidentes secundários e gerenciamento de riscos',
-      'Nenhuma viatura até que um policial confirme no local'
-    ],
-    answer: 1,
-    explain: 'POP-SAR-3201.1 (Item 3.2.g): Em vias de trânsito rápido e rodovias, o escalão completo deve ser acionado mesmo sem elementos iniciais de encarceramento.'
-  },
-  {
-    level: 'Básico',
-    q: '8. Qual é a sequência correta das 6 fases do Salvamento Veicular (Método SAVER) no POP-SAR-3201.1?',
-    options: [
-      '1ª Reconhecimento/Riscos -> 2ª Estabilização -> 3ª Abertura de Acesso -> 4ª Atendimento à Vítima -> 5ª Criação de Espaço -> 6ª Extração',
-      '1ª Extração -> 2ª Corte -> 3ª Estabilização -> 4ª Reconhecimento -> 5ª APH -> 6ª Acesso',
-      '1ª Abertura de Acesso -> 2ª Reconhecimento -> 3ª Extração -> 4ª Estabilização'
+      'Janela de referência de 1 hora a partir do trauma para atendimento e condução hospitalar oportuna.',
+      'Tempo máximo de 10 minutos para desligar o giroflex.',
+      'Intervalo exclusivo para o Condutor ABTR estacionar o caminhão.',
+      'Período em que a vítima não precisa de imobilização.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 3.3 e 8): As 6 fases seguem rigorosamente a ordem SAVER: Riscos, Estabilização, Acesso, Atendimento à Vítima, Criação de Espaço e Extração.'
+    explain: 'O Período de Ouro de 1 hora reforça a importância de coordenação, ritmo e agilidade segura entre salvamento e APH.'
+  },
+  {
+    level: 'Básico',
+    q: 'Qual é a função do comando "PARAR" durante uma operação de salvamento veicular?',
+    options: [
+      'Interromper imediatamente a ação em curso diante de risco, necessidade de ajuste ou proteção da guarnição/vítima.',
+      'Encerrar o relatório final no quartel.',
+      'Substituir o uso de calços na estabilização.',
+      'Liberar a entrada de populares na zona morna.'
+    ],
+    answer: 0,
+    explain: 'O comando "PARAR" é uma barreira crítica de segurança para cessar imediatamente a movimentação ou corte quando necessário.'
+  },
+  {
+    level: 'Básico',
+    q: 'O que é o palco de materiais / FEAs na organização da cena?',
+    options: [
+      'Área organizada para dispor ferramentas e equipamentos de forma acessível e segura, fora do caminho crítico de risco.',
+      'Local destinado ao estacionamento de veículos civis.',
+      'Ponto de descarte de vidros dentro da zona quente.',
+      'Área de descanso fora do quartel.'
+    ],
+    answer: 0,
+    explain: 'Manter ferramentas e equipamentos organizados no palco de materiais evita tropeços, contaminação e perda de tempo.'
+  },
+  {
+    level: 'Básico',
+    q: 'Na 6ª Fase (Extração), a quem ocorre a passagem de comando para condução da vítima?',
+    options: [
+      'Ao Socorrista 1.',
+      'Ao motorista de outro veículo envolvido.',
+      'Ao responsável pelo guincho.',
+      'Apenas após a chegada ao hospital.'
+    ],
+    answer: 0,
+    explain: 'Concluída a criação de espaço e preparada a retirada, o comando da condução da vítima passa ao Socorrista 1 com uso de tábua longa.'
   },
 
   // INTERMEDIÁRIO (9-16)
   {
     level: 'Intermediário',
-    q: '9. Como o POP-SAR-3201.1 diferencia Encarceramento Mecânico de Encarceramento Físico Tipo I e Tipo II?',
+    q: 'Qual é a diferença entre estabilização primária e estabilização secundária na 2ª Fase?',
     options: [
-      'Mecânico: deformidade impede saída sem lesão direta; Físico I: lesões impedem saída autônoma; Físico II: estrutura em contato direto ou penetrando o corpo da vítima',
-      'Não existe diferença entre Tipo I e Tipo II',
-      'Mecânico ocorre apenas em caminhões e Físico apenas em motocicletas'
+      'Estabilização primária elimina o movimento bruto/oscilação; secundária consolida pontos de carga/apoio para resistir às forças de trabalho.',
+      'Estabilização primária usa apenas cones; secundária usa apenas água.',
+      'Estabilização secundária ocorre antes do reconhecimento 360°.',
+      'Não há diferença prática entre elas.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Glossário): Define claramente Encarceramento Mecânico, Físico Tipo I (pelas lesões) e Físico Tipo II (contato/penetração estrutural).'
+    explain: 'Primeiro se contém o movimento bruto do veículo; em seguida se consolida o apoio estrutural para cortes, afastamentos e trações.'
   },
   {
     level: 'Intermediário',
-    q: '10. Na 1ª Fase, qual deve ser a postura do Socorrista 1 após realizar sua avaliação 360° e contato verbal com a vítima?',
+    q: 'Em um veículo capotado 180°, qual problema ocorre se calços forem posicionados sem critério nos vãos e na estrutura invertida?',
     options: [
-      'Entrar imediatamente no carro por qualquer janela quebrada',
-      'Não tocar no veículo e aguardar a autorização expressa do Chefe de Socorro após a estabilização e abertura de acesso',
-      'Operar o alargador hidráulico para abrir a porta'
-    ],
-    answer: 1,
-    explain: 'POP-SAR-3201.1 (Item 3.3.1 e 3.3.3): O Socorrista 1 não toca no veículo até liberação pelo Chefe de Socorro após garantida a estabilização e o acesso.'
-  },
-  {
-    level: 'Intermediário',
-    q: '11. Qual a diferença doutrinária entre Estabilização Primária e Estabilização Secundária?',
-    options: [
-      'Primária garante o acesso seguro inicial do socorrista; Secundária completa a primária garantindo imobilidade total durante os cortes pesados',
-      'Primária é feita com ferramentas hidráulicas e Secundária com cones',
-      'Secundária só é feita após a ambulância deixar o local'
+      'Risco de "efeito gangorra" ou deslocamento súbito da carroceria durante a operação.',
+      'Redução automática do peso do veículo pela metade.',
+      'Travamento definitivo das portas traseiras.',
+      'Desnecessidade de avaliar a vítima.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 6 - Glossário): Estabilização Primária viabiliza o acesso inicial; Secundária garante rigidez durante o desencarceramento.'
+    explain: 'A geometria invertida exige calços escalonados nos vãos adequados para evitar efeito gangorra ou basculamento inesperado.'
   },
   {
     level: 'Intermediário',
-    q: '12. Por qual ponto do veículo deve ser iniciada prioritariamente a 3ª Fase (Abertura de Acesso)?',
+    q: 'Na 4ª Fase (Atendimento à Vítima), o que caracteriza o Plano Principal?',
     options: [
-      'Pelo ponto mais distante da vítima, reduzindo riscos durante a abertura e desligamento interno',
-      'Sempre pela janela encostada no rosto da vítima',
-      'Pelo teto solar exclusivamente'
+      'Planejamento voltado a vítima não crítica/estável, buscando extração em até 20 minutos em ângulo zero.',
+      'Extração em menos de 2 minutos sem imobilização.',
+      'Uso exclusivo em veículos submersos.',
+      'Dispensa da participação do Socorrista 1.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 8 - Fluxograma): A Abertura de Acesso deve ocorrer pelo ponto mais distante da vítima.'
+    explain: 'O Plano Principal aplica-se quando a condição clínica permite abordagem estruturada em ângulo zero, com meta de referência de até 20 minutos.'
   },
   {
     level: 'Intermediário',
-    q: '13. Quais ações internas no painel devem ser feitas na 3ª Fase (pelo Resgatista 2 externamente ou Socorrista 1 internamente)?',
+    q: 'Quando se adota o Plano Único na 4ª Fase?',
     options: [
-      'Ligar o rádio, acionar o limpador de para-brisa e buzinar',
-      'Colocar protetor de airbag (se necessário), puxar o freio de mão, destravar portas, abaixar vidros, abrir porta-malas/capô e remover a chave da ignição',
-      'Retirar os bancos traseiros antes de estabilizar'
-    ],
-    answer: 1,
-    explain: 'POP-SAR-3201.1 (Item 3.3.3): Lista exatamente essas 7 ações de segurança veicular no painel/acesso.'
-  },
-  {
-    level: 'Intermediário',
-    q: '14. Na padronização CONASV/ESB, em que consiste a técnica da "Terceira Porta"?',
-    options: [
-      'Abrir o porta-malas com pé de cabra',
-      'Em veículos de 2 portas, criar uma abertura ampla na lateral oposta ou estendida cortando/rebatendo a lateral traseira para acesso em ângulo zero',
-      'Arrancar a porta do motorista com cabo de aço'
-    ],
-    answer: 1,
-    explain: 'Padronização CONASV (Item 8): A Terceira Porta cria um corredor lateral amplo em veículos de duas portas sem coluna B tradicional.'
-  },
-  {
-    level: 'Intermediário',
-    q: '15. Qual função assume o Condutor do ABTR a partir da 2ª Fase (Estabilização) até o encerramento?',
-    options: [
-      'Assume a função de logística junto ao Palco de Materiais (Zona Morna), link com o COBOM e operação da motobomba hidráulica',
-      'Assume o comando médico dentro da ambulância',
-      'Permanece dentro da cabine do caminhão até o fim'
+      'Diante de vítima crítica ou risco imediato que exige priorização máxima de tempo e extração segura.',
+      'Apenas quando não há ferramentas hidráulicas.',
+      'Somente em colisões leves sem encarceramento.',
+      'Quando o veículo já foi guinchado.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 3.3.2 a 3.3.5): O Condutor ABTR gerencia a logística na Zona Morna, comunicação e motobomba.'
+    explain: 'O Plano Único é indicado em situações críticas ou de risco imediato, alinhando conduta rápida e segura entre salvamento e APH.'
   },
   {
     level: 'Intermediário',
-    q: '16. Quais são as duas formas de proteção que devem ser aplicadas à vítima e ao Socorrista 1 na 5ª Fase (Criação de Espaço)?',
+    q: 'Na nomenclatura CONASV / SAVER, o que é a "Terceira Porta"?',
     options: [
-      'Proteção flexível (lona/manta sobre vítima e socorrista) e Proteção rígida (escudo rígido interposto entre a ferramenta e a vítima)',
-      'Apenas óculos escuros e protetor auricular',
-      'Apenas papelão molhado sobre o capô'
+      'Ampliação da abertura lateral unindo/ampliando o vão entre portas para facilitar o acesso e a extração.',
+      'Uma porta extra de fábrica em picapes.',
+      'A abertura do capô pela grade frontal.',
+      'O corte do assoalho sob o banco traseiro.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 3.3.5): O Socorrista 2 aplica proteção flexível e o Resgatista 2 posiciona proteção rígida entre a ferramenta e a vítima.'
+    explain: 'A Terceira Porta amplia o espaço lateral disponível para manuseio e retirada da vítima com maior ergonomia e segurança.'
+  },
+  {
+    level: 'Intermediário',
+    q: 'Qual é o objetivo da Reunião Tripartite na 4ª Fase?',
+    options: [
+      'Alinhar o plano de extração e as ações de resgate e atendimento à vítima entre as equipes envolvidas.',
+      'Definir a rota de retorno do caminhão ao quartel.',
+      'Substituir o gerenciamento de riscos da 1ª Fase.',
+      'Registrar o número de placas da via.'
+    ],
+    answer: 0,
+    explain: 'A Reunião Tripartite integra a visão técnica da extração com a condição clínica da vítima para escolher o plano mais adequado.'
+  },
+  {
+    level: 'Intermediário',
+    q: 'Em um cenário com vazamento de combustível/risco de incêndio na 1ª Fase, qual medida é essencial?',
+    options: [
+      'Manter linha de combate armada/posicionada (e espuma/LGE quando indicado) junto ao isolamento de zonas.',
+      'Utilizar ferramentas que gerem faísca sobre o vazamento sem controle.',
+      'Ignorar o risco se o motor estiver desligado.',
+      'Retirar a vítima antes de isolar a zona quente.'
+    ],
+    answer: 0,
+    explain: 'A linha de combate e a aplicação de LGE/espuma quando cabível controlam o risco de ignição e protegem a operação.'
+  },
+  {
+    level: 'Intermediário',
+    q: 'Por que a verificação 360° deve ser interna e externa?',
+    options: [
+      'Para identificar riscos, pontos de acesso, deformações, energias e a condição da vítima em toda a volta e no interior.',
+      'Apenas para contar o número de pneus.',
+      'Porque a visão lateral basta para o interior.',
+      'Para dispensar a estabilização.'
+    ],
+    answer: 0,
+    explain: 'O reconhecimento 360° interno e externo fornece o diagnóstico completo da cena antes das decisões de estabilização e acesso.'
   },
 
   // AVANÇADO (17-24)
   {
     level: 'Avançado',
-    q: '17. Quem participa da Reunião Tripartite na 4ª Fase e qual é o seu objetivo?',
+    q: 'O que consiste a técnica "Peel & Peek" na 5ª Fase (Criação de Espaço)?',
     options: [
-      'Chefe de Socorro, Resgatistas e Socorristas/Médico — para definir a melhor estratégia, o Plano Emergencial e o Plano Principal',
-      'Apenas policiais rodoviários e imprensa',
-      'Somente os dois condutores das viaturas'
+      'Remover/afastar revestimentos ("peel") e inspecionar ("peek") colunas, airbags, pré-tensionadores e reforços antes de cortar.',
+      'Cortar rapidamente a coluna B sem olhar o interior.',
+      'Aplicar espuma LGE dentro da cabine.',
+      'Rebater o teto antes de estabilizar.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 3.3.4 e Glossário): A Reunião Tripartite integra comando, resgate e APH para definir os planos táticos.'
+    explain: 'O "Peel & Peek" expõe componentes ocultos (como airbags e pré-tensionadores) para evitar cortes em áreas críticas ou acionamentos inesperados.'
   },
   {
     level: 'Avançado',
-    q: '18. Qual é a diferença entre Plano Principal, Plano Emergencial e Plano Único no POP-SAR-3201.1?',
+    q: 'Em tombamento lateral de 90° com vítima crítica, qual técnica de teto costuma ser empregada após estabilização adequada?',
     options: [
-      'Principal: extração controlada/ângulo zero (até 20 min); Emergencial: via rápida caso vítima estável piore (até 10 min, preparado antes do Principal); Único: extração imediata para vítima crítica ou risco iminente',
-      'Plano Único é usado apenas quando não há ferramentas hidráulicas',
-      'Plano Principal deve ser executado sempre antes de preparar o Emergencial'
+      'Rebatimento Lateral de Teto.',
+      'Abertura apenas pelo porta-malas sem corte.',
+      'Remoção do para-choque traseiro.',
+      'Elevação do veículo por um único calço central.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 3.3.5 e 6): A via do Plano Emergencial deve ser garantida antes do Plano Principal; o Plano Único aplica-se a vítimas críticas ou risco iminente.'
+    explain: 'Em tombamento lateral (90°), o Rebatimento Lateral de Teto amplia a abertura do habitáculo de forma controlada.'
   },
   {
     level: 'Avançado',
-    q: '19. Na 5ª Fase, antes de realizar qualquer corte em colunas veiculares, o que o Resgatista 2 deve executar?',
+    q: 'Qual técnica da nomenclatura CONASV / SAVER é classicamente associada a veículos capotados (180°)?',
     options: [
-      'Retirar os acabamentos internos das colunas (Peel & Peek), identificar reforços, cilindros de airbag e pré-tensionadores e sinalizar com marcadores',
-      'Cortar diretamente no meio da coluna sem olhar por dentro',
-      'Jogar óleo lubrificante nas lâminas do cortador'
+      'Técnica "Ostra".',
+      'Terceira Porta padrão.',
+      'Apenas rebatimento frontal de capô.',
+      'Remoção de roda estepe.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 3.3.5 - Resgatista 2): Preparar superfícies, remover acabamentos e sinalizar riscos ocultos com marcadores.'
+    explain: 'A Técnica "Ostra" é utilizada em situações de veículo capotado (180°) para criar acesso seguro ao interior invertido.'
   },
   {
     level: 'Avançado',
-    q: '20. Na 6ª Fase (Extração), para quem o Chefe de Socorro passa o comando da operação e qual ajuste de EPI deve ser observado?',
+    q: 'Em colisão lateral com veículo híbrido 400V, qual cuidado com a chave presencial é recomendado?',
     options: [
-      'Passa o comando da extração ao Socorrista 1 e observa que a equipe retire as luvas de salvamento (ficando com as luvas de procedimento)',
-      'Passa o comando ao Condutor ABTR e manda retirar os capacetes',
-      'Mantém o comando com o Resgatista 1 sem retirar nenhuma luva'
+      'Manter a chave presencial afastada do veículo (ex.: a mais de 5 m) para evitar ativação/partida acidental.',
+      'Deixar a chave presencial dentro do porta-luvas.',
+      'Encostar a chave presencial na bateria de 12V.',
+      'Não há relação entre chave presencial e sistema híbrido.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 3.3.6): O Chefe passa o comando da extração ao Socorrista 1 e fiscaliza a retirada das luvas de salvamento contaminadas.'
+    explain: 'Afastar a chave presencial (> 5 m) reduz o risco de o sistema reconhecer a chave e energizar ou movimentar o veículo.'
   },
   {
     level: 'Avançado',
-    q: '21. De acordo com a tabela CONASV para veículos capotados, o que é a Técnica da "Ostra" (pela traseira ou lateral)?',
+    q: 'Ao executar Rebatimento ou Elevação de Painel em encarceramento de membros inferiores, o que deve ser observado?',
     options: [
-      'Abertura em concha (elevação/rebatimento do assoalho ou lateral traseira) criando corredor amplo para extração em ângulo zero',
-      'Virar o carro de volta sobre as 4 rodas com a vítima dentro',
-      'Cortar apenas o para-choque dianteiro'
+      'Alívios estruturais necessários, proteção da vítima, integridade dos equipamentos e reação do painel durante o movimento.',
+      'Aplicar força máxima sem observar a vítima.',
+      'Cortar o teto inteiro antes de verificar o painel.',
+      'Dispensa de comunicação entre os operadores.'
     ],
     answer: 0,
-    explain: 'Padronização CONASV (Itens 16 e 17): A técnica da Ostra realiza abertura em concha pela traseira ou lateral em veículos capotados.'
+    explain: 'O rebatimento ou elevação de painel exige alívios corretos, proteção rígida/flexível e monitoramento constante.'
   },
   {
     level: 'Avançado',
-    q: '22. Na padronização CONASV para veículos tombados lateralmente, qual técnica promove a abertura ampla do teto?',
+    q: 'O que caracteriza a "Grande Porta" (Remoção Total Lateral)?',
     options: [
-      'Rebatimento Lateral de Teto (rebater o teto lateralmente em direção ao solo)',
-      'Elevação de volante',
-      'Afastamento de pedal'
+      'Remoção/abertura ampla da lateral (portas e coluna central quando aplicável) para criar grande vão de acesso e extração.',
+      'Apenas abrir o vidro do motorista.',
+      'Cortar o assoalho na altura do banco traseiro.',
+      'Instalar trilho sem remover portas.'
     ],
     answer: 0,
-    explain: 'Padronização CONASV (Item 22): O Rebatimento Lateral dobra o teto lateralmente no veículo tombado, criando ampla área de trabalho.'
+    explain: 'A Grande Porta (Remoção Total Lateral) cria ampla abertura lateral quando o cenário e a condição da vítima demandam maior espaço.'
   },
   {
     level: 'Avançado',
-    q: '23. Quando o Socorrista 2 pode emitir o comando de "PARAR" durante a 5ª Fase (Criação de Espaço)?',
+    q: 'Qual é o papel da proteção flexível e rígida junto à vítima durante a 5ª Fase?',
     options: [
-      'A qualquer momento em que avaliar risco imediato à vítima ou à equipe durante os procedimentos de corte/expansão',
-      'Nunca, apenas o Condutor ABTR pode falar durante o corte',
-      'Apenas depois que a vítima já estiver na ambulância'
+      'Proteger a vítima contra estilhaços, bordas cortantes, ferramentas e deslocamentos durante cortes e afastamentos.',
+      'Aumentar a velocidade do compressor hidráulico.',
+      'Substituir a imobilização em tábua longa.',
+      'Marcar o limite da zona morna.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 3.3.5 - Socorrista 2): O Socorrista 2 monitora continuamente os riscos internos e emite o comando de PARAR se necessário.'
+    explain: 'Barreiras flexíveis e rígidas protegem fisicamente a vítima contra estilhaços, metal cortado e forças da ferramenta.'
   },
   {
     level: 'Avançado',
-    q: '24. Qual é a diferença técnica entre "Tenda" (Elevação/Expansão de Teto) e "Retirada Total de Teto" na nomenclatura CONASV?',
+    q: 'Na 6ª Fase (Extração), por que se deve atentar ao uso/retirada das luvas de salvamento antes do manuseio clínico da vítima?',
     options: [
-      'Tenda eleva/expande o teto sem removê-lo completamente; Retirada Total corta todas as colunas e remove o teto para a área de descarte',
-      'Ambas significam cortar apenas o para-brisa',
-      'Tenda é usada apenas para cobrir o palco de materiais'
+      'Para evitar contaminação e garantir manuseio adequado e seguro da vítima na transição para o APH/tábua longa.',
+      'Porque luvas de salvamento não protegem contra calor.',
+      'Apenas por estética na foto da ocorrência.',
+      'Para deixar a vítima sem apoio.'
     ],
     answer: 0,
-    explain: 'Padronização CONASV (Itens 1 e 11): Tenda promove elevação/expansão vertical do teto; Retirada Total remove completamente a estrutura do teto.'
+    explain: 'A transição para a extração e o manuseio clínico exige cuidados de higiene/EPI e coordenação com o Socorrista 1.'
   },
 
   // ESPECIALISTA (25-32)
   {
     level: 'Especialista',
-    q: '25. Como identificar e neutralizar o risco elétrico em veículos híbridos e elétricos durante o salvamento?',
+    q: 'Em uma colisão frontal com encarceramento mecânico de membros inferiores e vazamento de combustível, qual ordem de prioridades é doutrinariamente correta?',
     options: [
-      'Identificar cabos laranjas de alta tensão (nunca cortá-los), desconectar o plugue/sistema HV, desligar 12V e afastar a chave presencial (> 5m)',
-      'Cortar os cabos laranjas com cortador hidráulico isolado',
-      'Jogar água diretamente no inversor aberto'
+      'Reconhecimento 360° e controle de risco/linha de combate/LGE -> Estabilização (primária/secundária) -> Acesso -> Tripartite/Plano -> Criação de Espaço -> Extração.',
+      'Criação de espaço -> Estabilização -> Reconhecimento 360° -> Extração.',
+      'Extração imediata -> Estabilização -> Reconhecimento 360°.',
+      'Abertura de painel -> Reconhecimento 360° -> Isolamento.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 3.3.1 - Risco elétrico) + Doutrina Veículos Elétricos: Cabos laranjas não são cortados; isola-se o sistema HV e afasta-se a chave presencial.'
+    explain: 'A segurança da cena e do risco de incêndio/vazamento antecede a estabilização e a criação de espaço para a extração.'
   },
   {
     level: 'Especialista',
-    q: '26. Na técnica de "Rebatimento/Elevação de Painel" (CONASV), qual sequência estrutural evita o colapso do apoio?',
+    q: 'Por que o estabilizador de tração associado a cintas e catracas é valioso em tombamento lateral de 90°?',
     options: [
-      'Garantir base sólida (apoio/calço sob a coluna B), realizar corte de alívio na base da coluna A e expandir com cilindro extensor (Ram)',
-      'Apoiar o cilindro extensor diretamente sobre o banco de espuma sem base',
-      'Cortar a coluna B antes de apoiar o extensor'
+      'Porque contém a tendência de tombamento/oscilação lateral e oferece ancoragem controlada antes de alterar a rigidez estrutural.',
+      'Porque substitui a necessidade de avaliação clínica da vítima.',
+      'Porque elimina a necessidade de trabalhar na 5ª Fase.',
+      'Porque serve apenas para rebocar o caminhão ABTR.'
     ],
     answer: 0,
-    explain: 'Doutrina SAVER / CONASV (Itens 6 e 7): Exige base sólida na coluna B e corte de alívio na coluna A inferior antes de acionar o extensor.'
+    explain: 'Em tombamentos laterais, o controle da inclinação e a ancoragem evitam que o veículo tombe ou oscile durante cortes.'
   },
   {
     level: 'Especialista',
-    q: '27. O que significa "Remoção Total Lateral / Grande Porta" na padronização CONASV?',
+    q: 'Qual é a relação entre "ICET" e "Trilho" / "Tenda" na logística e organização de salvamento veicular?',
     options: [
-      'Remoção completa das portas dianteira e traseira juntamente com a coluna B, criando uma abertura lateral contínua',
-      'Abrir apenas a janela traseira com punção',
-      'Rebater o teto para frente (ICET)'
+      'São recursos/estruturas operacionais de apoio (como controle/organização de incidente, movimentação/apoio e proteção ambiental/operacional) conforme a doutrina.',
+      'São nomes de peças internas do motor de combustão.',
+      'São tipos de vidro laminado.',
+      'São apenas siglas de trânsito urbano.'
     ],
     answer: 0,
-    explain: 'Padronização CONASV (Itens 14 e 15): Grande Porta / Remoção Total Lateral remove portas e coluna B para acesso lateral irrestrito.'
+    explain: 'Conhecer a nomenclatura operacional (como ICET, Trilho, Tenda e cortes específicos) padroniza a comunicação da guarnição.'
   },
   {
     level: 'Especialista',
-    q: '28. Na técnica "Rebatimento Invertido de Teto" (ICET / Rebater por trás - CONASV), onde é feita a dobradiça do teto?',
+    q: 'Quando o "Acesso / Corte de Assoalho" pode ser considerado na doutrina de salvamento veicular?',
     options: [
-      'Na parte frontal (base das colunas A / para-brisa), cortando colunas B e C para dobrar o teto para frente',
-      'No porta-malas',
-      'No assoalho'
+      'Em situações específicas em que acessos superiores/laterais são inviáveis ou restritos e o assoalho oferece via alternativa avaliada com segurança.',
+      'Como primeira opção em qualquer colisão sem avaliar riscos.',
+      'Apenas quando a vítima já saiu do veículo.',
+      'Sem necessidade de estabilização prévia.'
     ],
     answer: 0,
-    explain: 'Padronização CONASV (Item 4): No rebatimento para frente (ICET), cortam-se colunas B e C e dobra-se o teto sobre a frente do veículo.'
+    explain: 'O acesso/corte de assoalho é uma alternativa técnica específica avaliada conforme a geometria do impacto, riscos e posição da vítima.'
   },
   {
     level: 'Especialista',
-    q: '29. Qual técnica CONASV permite extrair uma vítima capotada quando não é viável abrir pelas portas nem pela traseira?',
+    q: 'Em veículo híbrido 400V, qual erro compromete gravemente a segurança durante a 5ª Fase?',
     options: [
-      'Acesso / Corte e Abertura do Assoalho ou Rebatimento Invertido de Assoalho ("Escorpión")',
-      'Afastamento de volante',
-      'Terceira porta simples'
+      'Cortar ou afastar estruturas próximas a cabos/componentes de alta tensão ou airbags de cortina sem identificação prévia (Peel & Peek) e segurança elétrica.',
+      'Manter a chave presencial longe do veículo.',
+      'Confirmar a estabilização antes do corte.',
+      'Comunicar cada etapa em voz clara.'
     ],
     answer: 0,
-    explain: 'Padronização CONASV (Itens 18, 20 e 21): Preveem Acesso pelo Assoalho, Corte/Abertura do Assoalho e Rebatimento de Assoalho (Escorpión).'
+    explain: 'Sistemas de alta tensão (400V) e airbags de cortina exigem reconhecimento prévio e respeito estrito às medidas de segurança.'
   },
   {
     level: 'Especialista',
-    q: '30. Segundo o POP-SAR-3201.1, qual procedimento pós-operação é obrigatório para evitar falhas futuras e consolidar o aprendizado da guarnição?',
+    q: 'Na avaliação por pilares (Segurança, Técnica, APH / Vítima e Eficiência), qual postura reflete maturidade doutrinária?',
     options: [
-      'Inspeção final, avaliação/feedback da operação no local e no quartel, e manutenção/limpeza correta das FEAs',
-      'Guardar as ferramentas sujas e pressurizadas imediatamente',
-      'Dispensar o registro de bens da vítima'
+      'Manter ritmo e clareza sem sacrificar segurança, avaliação da vítima ou sequência técnica.',
+      'Ignorar a segurança para ganhar segundos.',
+      'Executar cortes sem alinhar com a equipe de atendimento.',
+      'Deixar a estabilização para o final.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Itens 3.3.f/g e 4): Preveem inspeção final, feedback da equipe, repasse dos bens da vítima e manutenção adequada das ferramentas.'
+    explain: 'Eficiência real no salvamento veicular une ritmo, comunicação e técnica correta sem comprometer segurança nem a vítima.'
   },
   {
     level: 'Especialista',
-    q: '31. Qual é o objetivo técnico da técnica "Trilho" na padronização CONASV?',
+    q: 'Qual é o impacto de pular a estabilização secundária antes de realizar cortes estruturais pesados?',
     options: [
-      'Deslocamento linear controlado de estruturas/bancos ou criação de guia estrutural para liberar membros inferiores',
-      'Transportar o carro sobre trilhos ferroviários',
-      'Cortar o teto em tiras finas'
+      'A estrutura pode ceder, deslocar ou transmitir esforços indesejados ao habitáculo e à vítima.',
+      'A ferramenta hidráulica funciona sem fluido.',
+      'A vítima dispensa imobilização.',
+      'A zona morna passa a ter 100 metros.'
     ],
     answer: 0,
-    explain: 'Padronização CONASV (Item 12): A técnica Trilho promove deslocamento estrutural controlado para liberação de espaço.'
+    explain: 'A estabilização secundária garante apoio firme quando a remoção de colunas, portas ou teto altera a rigidez do veículo.'
   },
   {
     level: 'Especialista',
-    q: '32. Durante a 5ª Fase, por que o Resgatista 1 deve sempre avisar verbalmente antes de acionar qualquer ferramenta hidráulica?',
+    q: 'Por que o gabarito pós-tentativa deve relacionar o erro à referência doutrinária e à correção prática?',
     options: [
-      'Para que o Socorrista 1 interno, o Socorrista 2 e o Chefe de Socorro confirmem a proteção rígida/flexível e a imobilidade da vítima antes do movimento metálico',
-      'Apenas para cumprir formalidade sem efeito prático',
-      'Para que o Condutor desligue a motobomba durante o corte'
+      'Para transformar cada falha em aprendizado operacional objetivo, conectando conduta, consequência e doutrina.',
+      'Apenas para mostrar números sem explicação.',
+      'Para dificultar a leitura do relatório.',
+      'Para alterar as regras do SAVER.'
     ],
     answer: 0,
-    explain: 'POP-SAR-3201.1 (Item 3.3.5 - Resgatista 1): Confirmar proteção da vítima, avaliar segurança e avisar antes de cada procedimento.'
+    explain: 'Vincular falha, consequência, correção e doutrina consolida o raciocínio tático para ocorrências reais e avaliações.'
   }
 ];
