@@ -1,222 +1,505 @@
 const SCENARIOS = [
   {
     id: 'frontal_rodas',
-    level: 'CENÁRIO 1 • POP-SAR-3201.1 • SOBRE AS 4 RODAS',
-    title: '1. Colisão Frontal — Encarceramento Mecânico / Tipo I',
-    summary: 'Veículo leve sobre as quatro rodas após colisão frontal, vazamento de combustível no cofre e vítima consciente retida pelo painel.',
-    position: 'sobre_rodas',
-    hasFuelHazard: true,
+    title: '1. Colisão Frontal — Encarceramento Tipo I',
+    shortTag: 'SOBRE RODAS · LGE',
+    posture: 'sobre_rodas',
+    postureLabel: 'Sobre Rodas · Deformação Frontal',
+    hasFuelLeak: true,
     hasHighVoltage: false,
     victimCritical: false,
-    initialVictimHealth: 88,
-    revealedNotes: {
-      phase1: '1ª Fase: Vazamento de combustível no cofre; definir Zona Quente (5m), Zona Morna (10m) e Palco de Materiais.',
-      phase2: '2ª Fase: Veículo sobre os 4 pneus; exige estabilização primária (calços/cunhas) antes do acesso e secundária antes do corte.',
-      phase3: '3ª Fase: Acessar pelo ponto mais distante da vítima, desligar chave, puxar freio de mão, protetor de airbag e desconectar bateria.',
-      phase4: '4ª Fase: Vítima não crítica (estável) — Reunião Tripartite define Plano Emergencial + Plano Principal (extração em ângulo zero).',
-      phase5: '5ª Fase: Proteção flexível e rígida na vítima, Peel & Peek nas colunas, Terceira Porta e Rebatimento de Painel.',
-      phase6: '6ª Fase: Passar comando da extração ao Socorrista 1, retirar luvas de salvamento e extrair em prancha longa.'
+    planLabel: 'Plano Principal (até 20 min · Ângulo Zero)',
+    techniqueLabel: 'Terceira Porta + Rebatimento/Elevação de Painel',
+    brief: 'Veículo sobre rodas com deformação frontal, vazamento de combustível/espuma LGE e vítima estável com encarceramento mecânico de membros inferiores.',
+    partsInfo: {
+      front: 'Frente deformada com risco de ignição/vazamento LGE: exija 360°, linha de combate/espuma e gerenciamento de riscos antes de cortes próximos.',
+      cabin: 'Habitáculo sobre rodas com vítima estável (Plano Principal até 20 min, ângulo zero): priorize acesso pelo lado oposto e proteção da vítima.',
+      side: 'Laterais e colunas: avalie remoção/abertura lateral (Terceira Porta) e alívio/rebatimento ou elevação de painel para liberar membros.',
+      zones: 'Zona Quente (5 m), Zona Morna (10 m) e Palco de Materiais/FEAs organizam o fluxo sem interferência de curiosos.'
     },
     idealSequence: [
-      '1ª Fase: Verificação 360° (Chefe de Socorro) + Sinalizar via com cones, definir Zonas Quente/Morna/Palco de Materiais e linha de combate/espuma (Condutor ABTR).',
-      '2ª Fase: Estabilização Primária com calços escalonados e cunhas antes da entrada do socorrista.',
-      '3ª Fase: Abertura de Acesso pelo ponto mais distante da vítima, gerenciamento de vidros, desligar ignição, protetor de airbag e desconectar bateria.',
-      '4ª Fase: Chefe autoriza entrada do Socorrista 1 -> Avaliação APH + Reunião Tripartite (Plano Emergencial + Plano Principal).',
-      '5ª Fase: Proteção flexível e rígida da vítima + Peel & Peek nas colunas + Estabilização Secundária + Terceira Porta / Rebatimento de Painel.',
-      '6ª Fase: Passagem de comando ao Socorrista 1, retirada das luvas de salvamento e Extração Controlada (Plano Principal) em ângulo zero.'
+      { id: 'sizeup_360', label: '1ª Fase — Reconhecimento 360° e leitura de riscos' },
+      { id: 'zones_cones_line', label: '1ª Fase — Cones, Zonas (5m/10m) e Linha de Combate / LGE' },
+      { id: 'stabilize_primary', label: '2ª Fase — Estabilização primária (calços base)' },
+      { id: 'stabilize_secondary', label: '2ª Fase — Estabilização secundária (calços de carga/apoio)' },
+      { id: 'access_far_side', label: '3ª Fase — Acesso inicial pelo ponto mais distante da vítima' },
+      { id: 'tripartite_main_plan', label: '4ª Fase — Reunião Tripartite e Plano Principal (até 20 min)' },
+      { id: 'peel_peek_dash', label: '5ª Fase — Peel & Peek, proteção e Rebatimento/Elevação de Painel' },
+      { id: 'third_door_space', label: '5ª Fase — Terceira Porta / ampliação de espaço' },
+      { id: 'handoff_and_extract', label: '6ª Fase — Passagem ao Socorrista 1 e extração em tábua longa' }
     ],
     actionsByZone: {
       phase1: [
-        { id: 'sizeup_360', label: 'Verificação 360° (Interna e Externa)', role: 'Chefe de Socorro', time: 3 },
-        { id: 'cones_zones', label: 'Sinalizar Via (Cones) & Zonas Quente/Morna', role: 'Condutor ABTR', time: 4 },
-        { id: 'fire_foam', label: 'Linha de Combate / Espuma LGE', role: 'Condutor ABTR', time: 4 }
+        {
+          id: 'sizeup_360',
+          title: 'Executar Reconhecimento 360° (Interno/Externo)',
+          desc: 'Avalia postura, vazamentos, energia, acessos e condição inicial da vítima.',
+          role: 'Chefe de Socorro',
+          duration: 6,
+          pillar: 'safety',
+          points: 110,
+          setsFlag: 'sizeupDone'
+        },
+        {
+          id: 'zones_cones_line',
+          title: 'Isolar Zonas (5m/10m), Cones e Linha de Combate/LGE',
+          desc: 'Estabelece perímetros quente/morna, palco FEAs e proteção contra incêndio/vazamento.',
+          role: 'Condutor ABTR',
+          duration: 7,
+          pillar: 'safety',
+          requiresFlag: 'sizeupDone',
+          setsFlag: 'zonesSecured'
+        }
       ],
       phase2: [
-        { id: 'stab_primary', label: 'Estabilização Primária (Calços e Cunhas)', role: 'Resgatista', time: 4 },
-        { id: 'stab_secondary', label: 'Estabilização Secundária (Reforço Pré-Corte)', role: 'Resgatista', time: 4 }
+        {
+          id: 'stabilize_primary',
+          title: 'Estabilização Primária (Calços de Contenção)',
+          desc: 'Elimina oscilação/deslocamento bruto do veículo sobre rodas.',
+          role: 'Resgatista 1',
+          duration: 6,
+          pillar: 'tech',
+          requiresFlag: 'zonesSecured',
+          setsFlag: 'stabPrimary'
+        },
+        {
+          id: 'stabilize_secondary',
+          title: 'Estabilização Secundária (Calços Estruturais)',
+          desc: 'Consolida pontos de apoio sob chassi/longarinas contra forças hidráulicas.',
+          role: 'Resgatista 2',
+          duration: 6,
+          pillar: 'tech',
+          requiresFlag: 'stabPrimary',
+          setsFlag: 'stabSecondary'
+        }
       ],
       phase3: [
-        { id: 'glass_mgmt', label: 'Gerenciamento de Vidros (Lona + Punção)', role: 'Resgatista', time: 4 },
-        { id: 'access_panel_bat', label: 'Acesso Distante, Protetor Airbag & Bateria', role: 'Resgatista', time: 4 }
+        {
+          id: 'access_far_side',
+          title: 'Abertura de Acesso — Ponto Mais Distante da Vítima',
+          desc: 'Gerencia vidros e cria acesso inicial seguro longe da vítima.',
+          role: 'Resgatista 1',
+          duration: 6,
+          pillar: 'tech',
+          requiresFlag: 'stabSecondary',
+          setsFlag: 'accessOpened'
+        }
       ],
       phase4: [
-        { id: 'aph_access', label: 'Acesso Socorrista 1 + Colar Cervical / O₂', role: 'Socorrista', time: 4 },
-        { id: 'tripartite', label: 'Reunião Tripartite (Planos Emerg. e Principal)', role: 'Chefe de Socorro', time: 3 }
+        {
+          id: 'tripartite_main_plan',
+          title: 'Reunião Tripartite · Adotar Plano Principal (20 min)',
+          desc: 'Alinha ABTR, AA e vítima estável em ângulo zero para extração planejada.',
+          role: 'Chefe de Socorro',
+          duration: 5,
+          pillar: 'aph',
+          requiresFlag: 'accessOpened',
+          setsFlag: 'victimPlanSet'
+        }
       ],
       phase5: [
-        { id: 'victim_shield', label: 'Proteção Flexível + Proteção Rígida na Vítima', role: 'Socorrista', time: 3 },
-        { id: 'peel_peek', label: 'Peel & Peek nas Colunas (Descascar e Olhar)', role: 'Resgatista', time: 4 },
-        { id: 'third_door', label: 'Criação da Terceira Porta (CONASV)', role: 'Resgatista', time: 5 },
-        { id: 'dash_lift', label: 'Rebatimento / Elevação de Painel', role: 'Resgatista', time: 5 }
+        {
+          id: 'peel_peek_dash',
+          title: 'Peel & Peek + Rebatimento/Elevação de Painel',
+          desc: 'Expõe airbags/pré-tensionadores, protege vítima e alivia/eleva painel.',
+          role: 'Resgatista 1',
+          duration: 8,
+          pillar: 'tech',
+          requiresFlag: 'victimPlanSet',
+          setsFlag: 'dashCleared'
+        },
+        {
+          id: 'third_door_space',
+          title: 'Executar Terceira Porta (Ampliação Lateral)',
+          desc: 'Amplia abertura lateral com comando PARAR ativo durante cortes.',
+          role: 'Resgatista 2',
+          duration: 7,
+          pillar: 'tech',
+          requiresFlag: 'dashCleared',
+          setsFlag: 'spaceCreated'
+        }
       ],
       phase6: [
-        { id: 'extract_principal', label: 'Extração Controlada — Plano Principal (Ângulo Zero)', role: 'Socorrista', time: 5, finishes: true },
-        { id: 'extract_unico', label: 'Extração Rápida — Plano Único / Emergencial', role: 'Socorrista', time: 3, finishes: true }
+        {
+          id: 'handoff_and_extract',
+          title: 'Passagem ao Socorrista 1 e Extração em Tábua Longa',
+          desc: 'Retira luvas de salvamento conforme protocolo e extrai no Período de Ouro (1h).',
+          role: 'Resgatista 2',
+          duration: 6,
+          pillar: 'aph',
+          requiresFlag: 'spaceCreated',
+          setsFlag: 'extracted',
+          completesScenario: true
+        }
       ]
     }
   },
   {
     id: 'tombamento_90',
-    level: 'CENÁRIO 2 • POP-SAR-3201.1 • TOMBAMENTO LATERAL 90°',
-    title: '2. Tombamento Lateral 90° — Vítima Crítica (Plano Único)',
-    summary: 'Veículo tombado lateralmente (90°) em rodovia com alta instabilidade e vítima em choque compensado exigindo extração rápida.',
-    position: 'tombado_90',
-    hasFuelHazard: false,
+    title: '2. Tombamento Lateral 90° — Vítima Crítica',
+    shortTag: 'TOMBADO 90° · PLANO ÚNICO',
+    posture: 'tombado_90',
+    postureLabel: 'Tombado 90° · Apoio Lateral',
+    hasFuelLeak: false,
     hasHighVoltage: false,
     victimCritical: true,
-    initialVictimHealth: 74,
-    revealedNotes: {
-      phase1: '1ª Fase: Rodovia de fluxo rápido; sinalizar via com cones, estabelecer Zonas Quente/Morna e linha preventiva.',
-      phase2: '2ª Fase: Tombamento a 90° exige Estabilizador de Tração + Cintas Catracas (calços simples falham).',
-      phase3: '3ª Fase: Acesso pelo para-brisa ou porta superior; gerenciar vidros e desconectar bateria.',
-      phase4: '4ª Fase: Vítima CRÍTICA (comprometimento circulatório) — Reunião Tripartite define PLANO ÚNICO (extração rápida).',
-      phase5: '5ª Fase: Proteção rígida/flexível, Peel & Peek e Rebatimento Lateral de Teto (CONASV).',
-      phase6: '6ª Fase: Extração Rápida (Plano Único) sob comando do Socorrista 1 para transporte imediato.'
+    planLabel: 'Plano Único (Vítima Crítica / Urgência)',
+    techniqueLabel: 'Estabilizador de Tração + Cintas/Catracas + Rebatimento Lateral de Teto',
+    brief: 'Veículo tombado lateralmente em 90° com vítima crítica. Exige estabilização lateral firme, Plano Único e Rebatimento Lateral de Teto.',
+    partsInfo: {
+      front: 'Área frontal e eixo: verifique riscos residuais e estabilidade longitudinal antes de aplicar cargas.',
+      cabin: 'Habitáculo tombado 90° com vítima crítica: Plano Único prioriza agilidade segura e proteção contínua durante toda a manobra.',
+      side: 'Lateral apoiada no solo e teto elevado: utilize estabilizador de tração + cintas/catracas e prepare Rebatimento Lateral de Teto.',
+      zones: 'Perímetro 5m/10m e palco FEAs mantêm o entorno livre de vibrações e tráfego.'
     },
     idealSequence: [
-      '1ª Fase: Verificação 360° (Chefe de Socorro) + Sinalizar via com cones e definir Zonas Quente/Morna (Condutor ABTR).',
-      '2ª Fase: Estabilização Primária com Estabilizador de Tração e Cintas Catracas (nunca apenas calços simples).',
-      '3ª Fase: Gerenciamento de vidros com proteção + Acesso distante, protetor de airbag e desconexão da bateria.',
-      '4ª Fase: Acesso do Socorrista 1 + Reunião Tripartite definindo PLANO ÚNICO por tratar-se de vítima crítica.',
-      '5ª Fase: Proteção flexível e rígida da vítima + Peel & Peek + Rebatimento Lateral de Teto (técnica CONASV para tombados).',
-      '6ª Fase: Extração Rápida (Plano Único) coordenada pelo Socorrista 1.'
+      { id: 'sizeup_360', label: '1ª Fase — Reconhecimento 360° em tombamento 90°' },
+      { id: 'zones_cones_line', label: '1ª Fase — Cones, Zonas (5m/10m) e Palco FEAs' },
+      { id: 'stabilize_primary', label: '2ª Fase — Estabilizador de tração + Cintas/Catracas' },
+      { id: 'stabilize_secondary', label: '2ª Fase — Estabilização secundária nos pontos de apoio' },
+      { id: 'access_far_side', label: '3ª Fase — Acesso inicial controlado longe da vítima' },
+      { id: 'tripartite_unique_plan', label: '4ª Fase — Reunião Tripartite e Plano Único (Vítima Crítica)' },
+      { id: 'roof_lateral_fold', label: '5ª Fase — Peel & Peek e Rebatimento Lateral de Teto' },
+      { id: 'handoff_and_extract', label: '6ª Fase — Passagem ao Socorrista 1 e extração em tábua longa' }
     ],
     actionsByZone: {
       phase1: [
-        { id: 'sizeup_360', label: 'Verificação 360° (Interna e Externa)', role: 'Chefe de Socorro', time: 3 },
-        { id: 'cones_zones', label: 'Sinalizar Via (Cones) & Zonas Quente/Morna', role: 'Condutor ABTR', time: 4 }
+        {
+          id: 'sizeup_360',
+          title: 'Executar Reconhecimento 360° (Tombamento 90°)',
+          desc: 'Identifica inclinação de 90°, pontos de apoio e gravidade crítica da vítima.',
+          role: 'Chefe de Socorro',
+          duration: 6,
+          pillar: 'safety',
+          setsFlag: 'sizeupDone'
+        },
+        {
+          id: 'zones_cones_line',
+          title: 'Isolar Zonas (5m/10m), Cones e Palco FEAs',
+          desc: 'Delimita áreas operacionais e evita trepidação próxima ao veículo inclinado.',
+          role: 'Condutor ABTR',
+          duration: 6,
+          pillar: 'safety',
+          requiresFlag: 'sizeupDone',
+          setsFlag: 'zonesSecured'
+        }
       ],
       phase2: [
-        { id: 'stab_simple_wrong', label: 'Apenas Calços Simples sob o Pneu', role: 'Resgatista', time: 3 },
-        { id: 'stab_primary', label: 'Estabilizador de Tração + Cintas Catracas', role: 'Resgatista', time: 5 },
-        { id: 'stab_secondary', label: 'Estabilização Secundária (Tensionar Cintas)', role: 'Resgatista', time: 3 }
+        {
+          id: 'stabilize_primary',
+          title: 'Estabilizador de Tração + Cintas/Catracas',
+          desc: 'Trava contra tombamento adicional e alivia tensão lateral.',
+          role: 'Resgatista 1',
+          duration: 7,
+          pillar: 'tech',
+          requiresFlag: 'zonesSecured',
+          setsFlag: 'stabPrimary'
+        },
+        {
+          id: 'stabilize_secondary',
+          title: 'Estabilização Secundária (Calços e Escoras)',
+          desc: 'Reforça pontos críticos da estrutura antes de cortes no teto.',
+          role: 'Resgatista 2',
+          duration: 6,
+          pillar: 'tech',
+          requiresFlag: 'stabPrimary',
+          setsFlag: 'stabSecondary'
+        }
       ],
       phase3: [
-        { id: 'glass_mgmt', label: 'Remover Para-brisa (Serra Sabre + Proteção)', role: 'Resgatista', time: 4 },
-        { id: 'access_panel_bat', label: 'Acesso Superior, Protetor Airbag & Bateria', role: 'Resgatista', time: 4 }
+        {
+          id: 'access_far_side',
+          title: 'Abertura de Acesso — Ponto Mais Distante da Vítima',
+          desc: 'Cria abertura inicial segura evitando queda de estilhaços na vítima.',
+          role: 'Resgatista 1',
+          duration: 5,
+          pillar: 'tech',
+          requiresFlag: 'stabSecondary',
+          setsFlag: 'accessOpened'
+        }
       ],
       phase4: [
-        { id: 'aph_access', label: 'Acesso Socorrista 1 + Colar Cervical / O₂', role: 'Socorrista', time: 4 },
-        { id: 'tripartite', label: 'Reunião Tripartite (Definir Plano Único)', role: 'Chefe de Socorro', time: 3 }
+        {
+          id: 'tripartite_unique_plan',
+          title: 'Reunião Tripartite · Adotar Plano Único (Crítica)',
+          desc: 'Coordena execução rápida e segura com AA para vítima crítica.',
+          role: 'Chefe de Socorro',
+          duration: 4,
+          pillar: 'aph',
+          requiresFlag: 'accessOpened',
+          setsFlag: 'victimPlanSet'
+        }
       ],
       phase5: [
-        { id: 'victim_shield', label: 'Proteção Flexível + Proteção Rígida na Vítima', role: 'Socorrista', time: 3 },
-        { id: 'peel_peek', label: 'Peel & Peek nas Colunas', role: 'Resgatista', time: 3 },
-        { id: 'roof_lateral', label: 'Rebatimento Lateral de Teto (CONASV)', role: 'Resgatista', time: 5 }
+        {
+          id: 'roof_lateral_fold',
+          title: 'Peel & Peek + Rebatimento Lateral de Teto',
+          desc: 'Verifica colunas/airbags e rebate lateralmente o teto para saída ampla.',
+          role: 'Resgatista 1',
+          duration: 7,
+          pillar: 'tech',
+          requiresFlag: 'victimPlanSet',
+          setsFlag: 'spaceCreated'
+        }
       ],
       phase6: [
-        { id: 'extract_principal', label: 'Extração Controlada — Plano Principal (Demorada)', role: 'Socorrista', time: 6, finishes: true },
-        { id: 'extract_unico', label: 'Extração Rápida — Plano Único (Vítima Crítica)', role: 'Socorrista', time: 3, finishes: true }
+        {
+          id: 'handoff_and_extract',
+          title: 'Passagem ao Socorrista 1 e Extração em Tábua Longa',
+          desc: 'Conduz vítima crítica em tábua longa dentro do Período de Ouro (1h).',
+          role: 'Resgatista 2',
+          duration: 5,
+          pillar: 'aph',
+          requiresFlag: 'spaceCreated',
+          setsFlag: 'extracted',
+          completesScenario: true
+        }
       ]
     }
   },
   {
     id: 'capotado_180',
-    level: 'CENÁRIO 3 • POP-SAR-3201.1 • CAPOTADO 180°',
-    title: '3. Veículo Capotado 180° — Técnica "Ostra" em Ângulo Zero',
-    summary: 'Automóvel capotado com as rodas para cima (180°), vãos sob capô/porta-malas e vítima estável retida no interior.',
-    position: 'capotado_180',
-    hasFuelHazard: true,
+    title: '3. Veículo Capotado 180° — Técnica "Ostra"',
+    shortTag: 'CAPOTADO 180° · OSTRA',
+    posture: 'capotado_180',
+    postureLabel: 'Capotado 180° · Invertido',
+    hasFuelLeak: false,
     hasHighVoltage: false,
     victimCritical: false,
-    initialVictimHealth: 85,
-    revealedNotes: {
-      phase1: '1ª Fase: Vazamento de fluidos no teto/motor invertido; isolar via com cones e manter linha de combate.',
-      phase2: '2ª Fase: Preencher vãos entre teto/capô/porta-malas e solo com calços escalonados e cunhas para evitar gangorra.',
-      phase3: '3ª Fase: Acesso pelo porta-malas ou janela traseira (ponto distante), desligar bateria.',
-      phase4: '4ª Fase: Vítima estável — Reunião Tripartite define Plano Principal com extração em ângulo zero.',
-      phase5: '5ª Fase: Proteção rígida/flexível, Peel & Peek e Técnica "Ostra" (abertura em concha pela traseira/lateral).',
-      phase6: '6ª Fase: Extração Controlada em ângulo zero pela traseira/ostra sob comando do Socorrista 1.'
+    planLabel: 'Plano Principal / Emergencial (Ângulo Zero)',
+    techniqueLabel: 'Calços Escalonados nos Vãos + Técnica "Ostra"',
+    brief: 'Veículo capotado 180° com teto voltado para o solo. Use calços escalonados nos vãos para evitar efeito gangorra e aplique a Técnica "Ostra".',
+    partsInfo: {
+      front: 'Parte frontal invertida: observe deformação do teto/colunas e pontos de apoio no solo.',
+      cabin: 'Habitáculo invertido: proteja a vítima contra quedas/fragmentos e avalie espaço vertical.',
+      side: 'Vãos laterais e calços escalonados: evite efeito gangorra calçando de forma escalonada antes da Técnica "Ostra".',
+      zones: 'Zonas 5m/10m e palco de ferramentas garantem operação limpa ao redor do veículo invertido.'
     },
     idealSequence: [
-      '1ª Fase: Verificação 360° + Cones / Zonas Quente e Morna + Linha de combate / espuma preventiva.',
-      '2ª Fase: Estabilização Primária preenchendo vãos com calços escalonados e cunhas (evitar efeito gangorra).',
-      '3ª Fase: Gerenciamento de vidros + Acesso distante e desconexão da bateria.',
-      '4ª Fase: Acesso do Socorrista 1 + Reunião Tripartite (Plano Principal em ângulo zero).',
-      '5ª Fase: Proteção flexível/rígida + Peel & Peek + Estabilização Secundária + Técnica "Ostra" (CONASV).',
-      '6ª Fase: Extração Controlada (Plano Principal) deslizando a vítima em ângulo zero.'
+      { id: 'sizeup_360', label: '1ª Fase — Reconhecimento 360° em veículo capotado 180°' },
+      { id: 'zones_cones_line', label: '1ª Fase — Cones, Zonas (5m/10m) e Palco FEAs' },
+      { id: 'stabilize_primary', label: '2ª Fase — Calços escalonados nos vãos (sem efeito gangorra)' },
+      { id: 'stabilize_secondary', label: '2ª Fase — Estabilização secundária de contenção' },
+      { id: 'access_far_side', label: '3ª Fase — Acesso inicial seguro pelo ponto mais distante' },
+      { id: 'tripartite_oyster_plan', label: '4ª Fase — Reunião Tripartite e definição do plano' },
+      { id: 'oyster_technique', label: '5ª Fase — Peel & Peek e execução da Técnica "Ostra"' },
+      { id: 'handoff_and_extract', label: '6ª Fase — Passagem ao Socorrista 1 e extração em tábua longa' }
     ],
     actionsByZone: {
       phase1: [
-        { id: 'sizeup_360', label: 'Verificação 360° (Interna e Externa)', role: 'Chefe de Socorro', time: 3 },
-        { id: 'cones_zones', label: 'Sinalizar Via (Cones) & Zonas Quente/Morna', role: 'Condutor ABTR', time: 4 },
-        { id: 'fire_foam', label: 'Linha de Combate / Espuma LGE', role: 'Condutor ABTR', time: 4 }
+        {
+          id: 'sizeup_360',
+          title: 'Executar Reconhecimento 360° (Capotado 180°)',
+          desc: 'Inspeciona inversão de 180°, vãos no solo, fluidos e condição da vítima.',
+          role: 'Chefe de Socorro',
+          duration: 6,
+          pillar: 'safety',
+          setsFlag: 'sizeupDone'
+        },
+        {
+          id: 'zones_cones_line',
+          title: 'Isolar Zonas (5m/10m), Cones e Palco FEAs',
+          desc: 'Organiza perímetros e equipamentos para acesso invertido.',
+          role: 'Condutor ABTR',
+          duration: 6,
+          pillar: 'safety',
+          requiresFlag: 'sizeupDone',
+          setsFlag: 'zonesSecured'
+        }
       ],
       phase2: [
-        { id: 'stab_primary', label: 'Estabilização Primária (Calços Escalonados nos Vãos)', role: 'Resgatista', time: 5 },
-        { id: 'stab_secondary', label: 'Estabilização Secundária (Cunhas de Ajuste)', role: 'Resgatista', time: 3 }
+        {
+          id: 'stabilize_primary',
+          title: 'Calços Escalonados nos Vãos (Evitar Efeito Gangorra)',
+          desc: 'Apoia vãos com calços escalonados para impedir basculamento/efeito gangorra.',
+          role: 'Resgatista 1',
+          duration: 7,
+          pillar: 'tech',
+          requiresFlag: 'zonesSecured',
+          setsFlag: 'stabPrimary'
+        },
+        {
+          id: 'stabilize_secondary',
+          title: 'Estabilização Secundária de Contenção',
+          desc: 'Consolida pontos de estabilidade antes de abrir espaço na estrutura.',
+          role: 'Resgatista 2',
+          duration: 6,
+          pillar: 'tech',
+          requiresFlag: 'stabPrimary',
+          setsFlag: 'stabSecondary'
+        }
       ],
       phase3: [
-        { id: 'glass_mgmt', label: 'Gerenciamento de Vidros (Lona + Punção)', role: 'Resgatista', time: 4 },
-        { id: 'access_panel_bat', label: 'Acesso Distante, Protetor Airbag & Bateria', role: 'Resgatista', time: 4 }
+        {
+          id: 'access_far_side',
+          title: 'Abertura de Acesso — Ponto Mais Distante da Vítima',
+          desc: 'Garante contato inicial seguro com a vítima no habitáculo invertido.',
+          role: 'Resgatista 1',
+          duration: 6,
+          pillar: 'tech',
+          requiresFlag: 'stabSecondary',
+          setsFlag: 'accessOpened'
+        }
       ],
       phase4: [
-        { id: 'aph_access', label: 'Acesso Socorrista 1 + Colar Cervical / O₂', role: 'Socorrista', time: 4 },
-        { id: 'tripartite', label: 'Reunião Tripartite (Plano Principal Ângulo Zero)', role: 'Chefe de Socorro', time: 3 }
+        {
+          id: 'tripartite_oyster_plan',
+          title: 'Reunião Tripartite · Definir Plano de Extração',
+          desc: 'Alinha conduta clínica e mecânica com a equipe AA.',
+          role: 'Chefe de Socorro',
+          duration: 5,
+          pillar: 'aph',
+          requiresFlag: 'accessOpened',
+          setsFlag: 'victimPlanSet'
+        }
       ],
       phase5: [
-        { id: 'victim_shield', label: 'Proteção Flexível + Proteção Rígida na Vítima', role: 'Socorrista', time: 3 },
-        { id: 'peel_peek', label: 'Peel & Peek nas Colunas Traseiras/Centrais', role: 'Resgatista', time: 4 },
-        { id: 'ostra_tech', label: 'Técnica "Ostra" (Abertura em Concha - CONASV)', role: 'Resgatista', time: 5 }
+        {
+          id: 'oyster_technique',
+          title: 'Peel & Peek + Executar Técnica "Ostra"',
+          desc: 'Verifica elementos internos e abre acesso controlado pela Técnica "Ostra".',
+          role: 'Resgatista 1',
+          duration: 8,
+          pillar: 'tech',
+          requiresFlag: 'victimPlanSet',
+          setsFlag: 'spaceCreated'
+        }
       ],
       phase6: [
-        { id: 'extract_principal', label: 'Extração Controlada — Plano Principal (Ângulo Zero)', role: 'Socorrista', time: 5, finishes: true },
-        { id: 'extract_unico', label: 'Extração Rápida — Plano Único', role: 'Socorrista', time: 3, finishes: true }
+        {
+          id: 'handoff_and_extract',
+          title: 'Passagem ao Socorrista 1 e Extração em Tábua Longa',
+          desc: 'Transfere comando ao Socorrista 1 e retira em tábua longa dentro de 1h.',
+          role: 'Resgatista 2',
+          duration: 6,
+          pillar: 'aph',
+          requiresFlag: 'spaceCreated',
+          setsFlag: 'extracted',
+          completesScenario: true
+        }
       ]
     }
   },
   {
     id: 'hibrido_400v',
-    level: 'CENÁRIO 4 • POP-SAR-3201.1 • HÍBRIDO 400V / GRANDE PORTA',
-    title: '4. Colisão Lateral — Híbrido 400V e Remoção Total Lateral',
-    summary: 'Veículo híbrido sobre rodas com cabos de alta tensão 400V, airbag de cortina na coluna B e vítima encarcerada lateralmente.',
-    position: 'sobre_rodas',
-    hasFuelHazard: false,
+    title: '4. Colisão Lateral — Híbrido 400V / Grande Porta',
+    shortTag: 'HÍBRIDO 400V · GRANDE PORTA',
+    posture: 'hibrido_400v',
+    postureLabel: 'Híbrido 400V · Impacto Lateral',
+    hasFuelLeak: false,
     hasHighVoltage: true,
     victimCritical: false,
-    initialVictimHealth: 82,
-    revealedNotes: {
-      phase1: '1ª Fase: Identificação HYBRID — risco de alta tensão 400V; isolar via com cones e demarcar Zonas Quente/Morna.',
-      phase2: '2ª Fase: Calçar rodas com calços escalonados e preparar estabilização secundária.',
-      phase3: '3ª Fase: Desenergizar Alta Tensão 400V, afastar chave presencial (> 5m), desconectar 12V e gerenciar vidros.',
-      phase4: '4ª Fase: Vítima estável — Reunião Tripartite define Plano Principal com Remoção Total Lateral (Grande Porta).',
-      phase5: '5ª Fase: Proteção rígida/flexível, Peel & Peek obrigatório na coluna B (airbag cortina) e Grande Porta.',
-      phase6: '6ª Fase: Extração Controlada em ângulo zero sob comando do Socorrista 1.'
+    planLabel: 'Plano Principal / Emergencial (Segurança HV)',
+    techniqueLabel: 'Chave > 5m + Desenergização 400V + Peel & Peek + Grande Porta',
+    brief: 'Colisão lateral em veículo híbrido 400V. Exige controle de alta tensão, chave presencial a mais de 5m, Peel & Peek em cortina e Remoção Total Lateral (Grande Porta).',
+    partsInfo: {
+      front: 'Sistema HV/400V e chave presencial: mantenha chave afastada (> 5m) e execute desenergização/segurança antes de intervir.',
+      cabin: 'Habitáculo lateral afetado: proteja contra airbags de cortina e projeções antes da remoção lateral.',
+      side: 'Lateral de intervenção: aplique Peel & Peek para identificar airbags de cortina e execute Grande Porta.',
+      zones: 'Zonas 5m/10m e isolamento elétrico previnem arco ou energização acidental.'
     },
     idealSequence: [
-      '1ª Fase: Verificação 360° + Sinalizar via com cones e definir Zonas Quente/Morna.',
-      '2ª Fase: Estabilização Primária com calços escalonados e cunhas.',
-      '3ª Fase: Desenergizar Alta Tensão 400V + Afastar chave > 5m + Desconectar 12V + Gerenciar vidros.',
-      '4ª Fase: Acesso do Socorrista 1 + Reunião Tripartite (Plano Principal).',
-      '5ª Fase: Proteção flexível/rígida + Peel & Peek (airbag cortina) + Estabilização Secundária + Grande Porta (CONASV).',
-      '6ª Fase: Extração Controlada (Plano Principal) sob comando do Socorrista 1.'
+      { id: 'sizeup_360', label: '1ª Fase — Reconhecimento 360° e identificação 400V' },
+      { id: 'zones_cones_line', label: '1ª Fase — Zonas (5m/10m), Cones e Chave Presencial > 5m' },
+      { id: 'stabilize_primary', label: '2ª Fase — Estabilização primária e desenergização 400V' },
+      { id: 'stabilize_secondary', label: '2ª Fase — Estabilização secundária estrutural' },
+      { id: 'access_far_side', label: '3ª Fase — Acesso inicial pelo ponto mais distante da vítima' },
+      { id: 'tripartite_hv_plan', label: '4ª Fase — Reunião Tripartite e definição do plano' },
+      { id: 'large_door_peel_peek', label: '5ª Fase — Peel & Peek (airbag cortina) + Grande Porta' },
+      { id: 'handoff_and_extract', label: '6ª Fase — Passagem ao Socorrista 1 e extração em tábua longa' }
     ],
     actionsByZone: {
       phase1: [
-        { id: 'sizeup_360', label: 'Verificação 360° (Identificar Sistema Híbrido)', role: 'Chefe de Socorro', time: 3 },
-        { id: 'cones_zones', label: 'Sinalizar Via (Cones) & Zonas Quente/Morna', role: 'Condutor ABTR', time: 4 }
+        {
+          id: 'sizeup_360',
+          title: 'Executar Reconhecimento 360° (Identificar 400V)',
+          desc: 'Reconhece propulsão híbrida 400V, danos laterais e condições da vítima.',
+          role: 'Chefe de Socorro',
+          duration: 6,
+          pillar: 'safety',
+          setsFlag: 'sizeupDone'
+        },
+        {
+          id: 'zones_cones_line',
+          title: 'Isolar Zonas (5m/10m), Cones e Chave > 5m',
+          desc: 'Delimita zonas e afasta chave presencial a mais de 5 metros do veículo.',
+          role: 'Condutor ABTR',
+          duration: 7,
+          pillar: 'safety',
+          requiresFlag: 'sizeupDone',
+          setsFlag: 'zonesSecured'
+        }
       ],
       phase2: [
-        { id: 'stab_primary', label: 'Estabilização Primária (Calços Escalonados)', role: 'Resgatista', time: 4 },
-        { id: 'stab_secondary', label: 'Estabilização Secundária (Reforço Pré-Corte)', role: 'Resgatista', time: 3 }
+        {
+          id: 'stabilize_primary',
+          title: 'Estabilização Primária + Desenergização 400V',
+          desc: 'Estabiliza o veículo e executa procedimento seguro de desenergização 400V.',
+          role: 'Resgatista 1',
+          duration: 7,
+          pillar: 'tech',
+          requiresFlag: 'zonesSecured',
+          setsFlag: 'stabPrimary'
+        },
+        {
+          id: 'stabilize_secondary',
+          title: 'Estabilização Secundária Estrutural',
+          desc: 'Garante apoio firme nas áreas de carga para cortes laterais.',
+          role: 'Resgatista 2',
+          duration: 6,
+          pillar: 'tech',
+          requiresFlag: 'stabPrimary',
+          setsFlag: 'stabSecondary'
+        }
       ],
       phase3: [
-        { id: 'hv_isolate', label: 'Desenergizar Alta Tensão 400V + Chave > 5m', role: 'Resgatista', time: 5 },
-        { id: 'glass_mgmt', label: 'Gerenciar Vidros Laminados (Serra Sabre)', role: 'Resgatista', time: 4 },
-        { id: 'access_panel_bat', label: 'Acesso Distante, Protetor Airbag & Bateria 12V', role: 'Resgatista', time: 4 }
+        {
+          id: 'access_far_side',
+          title: 'Abertura de Acesso — Ponto Mais Distante da Vítima',
+          desc: 'Realiza abertura inicial segura pelo lado oposto ao impacto principal.',
+          role: 'Resgatista 1',
+          duration: 6,
+          pillar: 'tech',
+          requiresFlag: 'stabSecondary',
+          setsFlag: 'accessOpened'
+        }
       ],
       phase4: [
-        { id: 'aph_access', label: 'Acesso Socorrista 1 + Colar Cervical / O₂', role: 'Socorrista', time: 4 },
-        { id: 'tripartite', label: 'Reunião Tripartite (Plano Principal)', role: 'Chefe de Socorro', time: 3 }
+        {
+          id: 'tripartite_hv_plan',
+          title: 'Reunião Tripartite · Definir Plano de Extração',
+          desc: 'Alinha conduta com Socorrista 1 / AA para retirada segura.',
+          role: 'Chefe de Socorro',
+          duration: 5,
+          pillar: 'aph',
+          requiresFlag: 'accessOpened',
+          setsFlag: 'victimPlanSet'
+        }
       ],
       phase5: [
-        { id: 'victim_shield', label: 'Proteção Flexível + Proteção Rígida na Vítima', role: 'Socorrista', time: 3 },
-        { id: 'peel_peek', label: 'Peel & Peek Coluna B (Inspeção Airbag Cortina)', role: 'Resgatista', time: 4 },
-        { id: 'grande_porta', label: 'Remoção Total Lateral / Grande Porta (CONASV)', role: 'Resgatista', time: 5 }
+        {
+          id: 'large_door_peel_peek',
+          title: 'Peel & Peek (Airbag Cortina) + Grande Porta',
+          desc: 'Inspeciona airbag de cortina antes do corte e executa Remoção Total Lateral.',
+          role: 'Resgatista 1',
+          duration: 8,
+          pillar: 'tech',
+          requiresFlag: 'victimPlanSet',
+          setsFlag: 'spaceCreated'
+        }
       ],
       phase6: [
-        { id: 'extract_principal', label: 'Extração Controlada — Plano Principal (Ângulo Zero)', role: 'Socorrista', time: 5, finishes: true },
-        { id: 'extract_unico', label: 'Extração Rápida — Plano Único', role: 'Socorrista', time: 3, finishes: true }
+        {
+          id: 'handoff_and_extract',
+          title: 'Passagem ao Socorrista 1 e Extração em Tábua Longa',
+          desc: 'Passa comando ao Socorrista 1 e extrai em tábua longa dentro de 1h.',
+          role: 'Resgatista 2',
+          duration: 6,
+          pillar: 'aph',
+          requiresFlag: 'spaceCreated',
+          setsFlag: 'extracted',
+          completesScenario: true
+        }
       ]
     }
   }
