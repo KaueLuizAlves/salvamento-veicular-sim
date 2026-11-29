@@ -14,7 +14,6 @@
   let lastFrameTime = performance.now();
   let lastUiSync = 0;
 
-  // Telas e cena SVG
   const screens = {
     menu: document.getElementById('screen-menu'),
     sim: document.getElementById('screen-sim'),
@@ -66,13 +65,16 @@
     state.activePhaseTab = 'phase1';
     state.inspectionTopic = null;
     engine = new SimulationEngine(sc);
+
+    document.getElementById('btn-speed').textContent = '1x';
+    document.getElementById('btn-pause').textContent = 'Pausar';
     document.getElementById('inspection-card').hidden = true;
+
     showScreen('sim');
     renderAllSim();
     SoundFX.click();
   }
 
-  // Lista de cenários (Menu e Modal)
   function renderScenarioList(container, onSelect) {
     container.innerHTML = '';
     SCENARIOS.forEach((sc) => {
@@ -95,7 +97,6 @@
     });
   }
 
-  // Inspeção rápida ao tocar/clicar no veículo ou zonas
   function openInspection(topicKey) {
     const sc = engine.scenario;
     const card = document.getElementById('inspection-card');
@@ -129,7 +130,6 @@
     SoundFX.click();
   }
 
-  // Camada 1: Zonas, Cones, Palco FEAs e Linha de Combate / Chave HV
   function renderZones() {
     layers.zones.innerHTML = '';
     const showZones =
@@ -263,7 +263,6 @@
     }
   }
 
-  // Camada 2: Efeitos no Solo (Vazamento / Cobertura LGE)
   function renderEffects() {
     layers.effects.innerHTML = '';
     if (!engine.scenario.hasFuelLeak) return;
@@ -291,7 +290,6 @@
     lbl.textContent = mitigated ? 'COBERTURA LGE' : 'VAZAMENTO COMBUSTÍVEL';
   }
 
-  // Camada 3: Anatomia Completa e Postura Real do Veículo
   function renderVehicle() {
     layers.vehicle.innerHTML = '';
     const sc = engine.scenario;
@@ -308,7 +306,6 @@
         ? el('g', { transform: 'scale(1, -1)' }, g)
         : el('g', {}, g);
 
-    // 4 Rodas
     const wheelPositions = [
       [-118, -74], [118, -74],
       [-118, 74], [118, 74]
@@ -328,7 +325,6 @@
       }, carBody);
     });
 
-    // Carroceria principal
     const noseOffsetX = sc.id === 'frontal_rodas' ? -14 : 0;
     el('path', {
       d: `M -165,-62 Q -172,-62 -172,-50 L -172,50 Q -172,62 -165,62 L ${156 + noseOffsetX},62 Q ${176 + noseOffsetX},56 ${180 + noseOffsetX},34 L ${180 + noseOffsetX},-34 Q ${176 + noseOffsetX},-56 ${156 + noseOffsetX},-62 Z`,
@@ -337,7 +333,6 @@
       'stroke-width': '3'
     }, carBody);
 
-    // Deformação frontal
     if (sc.id === 'frontal_rodas') {
       el('path', {
         d: 'M 142,-58 L 166,-36 L 154,-12 L 168,14 L 154,38 L 142,58',
@@ -348,7 +343,6 @@
       }, carBody);
     }
 
-    // Identificação Híbrido 400V
     if (sc.hasHighVoltage) {
       el('rect', {
         x: -150,
@@ -368,7 +362,6 @@
       }, carBody);
     }
 
-    // Vidros dianteiro e traseiro
     el('polygon', {
       points: '48,-48 92,-38 92,38 48,48',
       fill: 'url(#glass-grad)',
@@ -383,7 +376,6 @@
       'stroke-width': '2'
     }, carBody);
 
-    // Vidros laterais (reagem à 3ª Fase - Abertura de Acesso)
     const glassBroken = engine.flags.accessOpened;
     el('rect', {
       x: -76,
@@ -407,7 +399,6 @@
       'stroke-width': '1.5'
     }, carBody);
 
-    // Teto e Coluna B (reagem à 5ª Fase - Criação de Espaço)
     const roofOpened = engine.flags.spaceCreated && (
       sc.id === 'tombamento_90' ||
       sc.id === 'capotado_180' ||
@@ -448,7 +439,6 @@
       }, carBody);
     }
 
-    // Vítima no habitáculo
     const victimColor = engine.flags.extracted
       ? '#16a34a'
       : sc.victimCritical
@@ -474,7 +464,6 @@
     }, carBody);
     vLabel.textContent = engine.flags.extracted ? 'OK' : 'V';
 
-    // Etiqueta de postura no canto superior esquerdo da cena
     el('rect', {
       x: 16,
       y: 54,
@@ -497,7 +486,6 @@
     badgeTxt.textContent = sc.postureLabel;
   }
 
-  // Camada 4: Estabilização, Cortes / Espaço e Extração
   function renderModifications() {
     layers.modifications.innerHTML = '';
 
@@ -567,7 +555,6 @@
     }
   }
 
-  // Camada 5: Marcadores de Risco do 360° (surgem após sizeup_360 e somem ao mitigar)
   function renderHazards() {
     layers.hazards.innerHTML = '';
     if (!engine.flags.sizeupDone) return;
@@ -580,7 +567,7 @@
     if (engine.scenario.hasFuelLeak && !engine.flags.zonesSecured) {
       activeHazards.push({ x: 625, y: 215, label: 'VAZAMENTO / RISCO LGE' });
     }
-    if (engine.scenario.hasHighVoltage && !engine.flags.stabPrimary) {
+    if (engine.scenario.hasHighVoltage && !engine.flags.stabPrimary && !engine.flags.hvSecured) {
       activeHazards.push({ x: 585, y: 155, label: 'ALTA TENSÃO 400V' });
     }
     if (!engine.flags.stabPrimary || !engine.flags.stabSecondary) {
@@ -615,7 +602,6 @@
     });
   }
 
-  // Camada 6: Hotspots interativos
   function renderHotspots() {
     layers.hotspots.innerHTML = '';
     const zones = [
@@ -643,7 +629,6 @@
     });
   }
 
-  // Barra da Guarnição
   function renderCrew() {
     const bar = document.getElementById('crew-bar');
     bar.innerHTML = '';
@@ -687,7 +672,6 @@
     });
   }
 
-  // Abas das 6 Fases e Ações
   function renderPhaseTabsAndActions() {
     const phaseMeta = [
       { key: 'phase1', label: '1ª Riscos', flag: 'zonesSecured' },
@@ -806,7 +790,6 @@
     renderPhaseTabsAndActions();
   }
 
-  // Tela de Debrief e Gabarito Explicativo
   function openDebrief() {
     engine.finished = true;
     const report = engine.getReport();
@@ -875,7 +858,6 @@
     showScreen('debrief');
   }
 
-  // Banco de Questões
   function renderQuiz() {
     const levels = ['Todas', 'Básico', 'Intermediário', 'Avançado', 'Especialista'];
     const filtersEl = document.getElementById('quiz-level-filters');
@@ -948,7 +930,6 @@
     });
   }
 
-  // Controles de Navegação e Simulação
   document.getElementById('btn-start-sim').addEventListener('click', () => {
     startScenario(state.selectedScenarioId);
   });
@@ -1042,20 +1023,22 @@
     showScreen('menu');
   });
 
-  // Loop de atualização
   function loop(now) {
     const dt = Math.min(0.5, Math.max(0, (now - lastFrameTime) / 1000));
     lastFrameTime = now;
 
     if (screens.sim.classList.contains('active')) {
       const wasFinished = engine.finished;
-      engine.tick(dt);
+      const completedNow = engine.tick(dt);
 
       if (!wasFinished && engine.finished) {
         openDebrief();
+      } else if (completedNow) {
+        renderAllSim();
       } else if (now - lastUiSync >= 100) {
         lastUiSync = now;
-        renderAllSim();
+        renderHudAndTicker();
+        renderCrew();
       }
     }
 
