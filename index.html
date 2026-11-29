@@ -4,267 +4,258 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Salvamento Sim" />
-  <title>ABTR Extrication Sim — POP-SAR-3201.1</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>ABTR Extrication Sim — Salvamento Veicular (POP-SAR-3201.1 / SAVER)</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <!-- TELA 1: MENU PRINCIPAL -->
   <section id="screen-menu" class="screen active">
-    <div class="menu-wrap">
-      <header class="hero">
-        <span class="badge">CBMPR • POP-SAR-3201.1 • MÉTODO SAVER</span>
+    <div class="menu-shell">
+      <div class="menu-hero">
+        <div class="badge-row">
+          <span class="badge badge-red">POP-SAR-3201.1 · CBMPR</span>
+          <span class="badge badge-blue">MÉTODO SAVER · CONASV</span>
+          <span class="badge badge-green">ABTR + AA</span>
+        </div>
         <h1>ABTR Extrication Sim</h1>
-        <p>Simulador doutrinário em modo livre baseado no POP-SAR-3201.1 e padronização CONASV. Execute as 6 fases do salvamento veicular e receba gabarito técnico detalhado.</p>
-      </header>
+        <p class="hero-sub">
+          Simulador tático de Salvamento Veicular em modo livre/guiado e banco doutrinário de 32 questões.
+          Leitura completa do estado físico do veículo, ritmo operacional contínuo e gabarito técnico após cada tentativa.
+        </p>
+      </div>
 
-      <div id="scenario-list" class="grid-cards"></div>
+      <div class="menu-grid">
+        <div class="menu-card">
+          <h2>Cenários Operacionais (4)</h2>
+          <div id="menu-scenarios-list" class="scenario-cards"></div>
+        </div>
 
-      <div class="menu-footer">
-        <button id="btn-open-quiz" type="button" class="btn btn-secondary">
-          Banco de Questões Doutrinárias (32 Questões)
-        </button>
+        <div class="menu-card side-actions">
+          <h2>Acesso Rápido</h2>
+          <button id="btn-start-sim" class="btn btn-primary btn-lg">Iniciar Simulação</button>
+          <button id="btn-open-quiz" class="btn btn-secondary btn-lg">Banco Doutrinário (32 Questões)</button>
+
+          <div class="doctrine-box">
+            <h3>6 Fases · Método SAVER</h3>
+            <ol class="saver-mini-list">
+              <li><strong>1ª</strong> Reconhecimento e Gerenciamento de Riscos (360° / Zonas 5m-10m)</li>
+              <li><strong>2ª</strong> Estabilização (Primária e Secundária)</li>
+              <li><strong>3ª</strong> Abertura de Acesso (Ponto mais distante da vítima)</li>
+              <li><strong>4ª</strong> Atendimento à Vítima (Tripartite / Planos)</li>
+              <li><strong>5ª</strong> Criação de Espaço (Peel &amp; Peek / Cortes / PARAR)</li>
+              <li><strong>6ª</strong> Extração (Comando AA / Tábua Longa / Golden Hour)</li>
+            </ol>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- TELA 2: SIMULAÇÃO TÁTICA -->
+  <!-- TELA 2: SIMULAÇÃO -->
   <section id="screen-sim" class="screen">
-    <header class="hud-top">
-      <div class="hud-left">
-        <strong id="sim-scenario-title">Cenário</strong>
-        <span id="sim-clock" class="pill-time">00:00</span>
+    <header class="sim-hud">
+      <div class="hud-group hud-left">
+        <span id="hud-scenario-title" class="hud-title">Cenário</span>
+        <span id="hud-phase-pill" class="phase-pill">1ª Fase</span>
+        <span id="hud-streak-pill" class="streak-pill" title="Cadência sem falhas">Ritmo x1</span>
       </div>
 
-      <div class="hud-center">
-        <span class="hud-label">Vítima</span>
-        <div class="vital-track"><div id="sim-vital-fill" class="vital-fill"></div></div>
-        <strong id="sim-vital-text">100%</strong>
+      <div class="hud-group hud-center">
+        <div class="stat-chip">
+          <span class="stat-label">Tempo</span>
+          <strong id="hud-clock" class="mono">00:00</strong>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">Vitalidade</span>
+          <strong id="hud-victim-hp" class="mono hp-high">100%</strong>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">Pontos</span>
+          <strong id="hud-score" class="mono">1000</strong>
+        </div>
       </div>
 
-      <div class="hud-right">
-        <button id="btn-sound" type="button" class="btn-chip">Som: ON</button>
-        <button id="btn-speed" type="button" class="btn-chip">1x</button>
-        <button id="btn-switch-scenario" type="button" class="btn-chip">Cenários</button>
-        <button id="btn-reset" type="button" class="btn-chip">Reiniciar</button>
-        <button id="btn-exit" type="button" class="btn-chip btn-danger">Sair</button>
+      <div class="hud-group hud-right">
+        <button id="btn-speed" class="btn btn-chip" title="Velocidade da simulação">1x</button>
+        <button id="btn-pause" class="btn btn-chip" title="Pausar/Retomar">Pausar</button>
+        <button id="btn-sound" class="btn btn-chip" title="Áudio">Som: ON</button>
+        <button id="btn-switch-scenario" class="btn btn-chip">Cenários</button>
+        <button id="btn-restart" class="btn btn-chip">Reiniciar</button>
+        <button id="btn-finish-now" class="btn btn-accent">Finalizar</button>
+        <button id="btn-exit-menu" class="btn btn-chip">Menu</button>
       </div>
     </header>
 
-    <main class="sim-workspace">
-      <div class="map-viewport">
-        <div id="alert-toast" class="toast hidden"></div>
+    <main class="sim-main">
+      <!-- COLUNA ESQUERDA: CENA SVG DO VEÍCULO + GUARNIÇÃO -->
+      <div class="scene-column">
+        <div class="scene-toolbar">
+          <div class="view-mode-group" role="group" aria-label="Camada de visualização do veículo">
+            <button class="view-mode-btn active" data-view="full">Visão Completa</button>
+            <button class="view-mode-btn" data-view="hazards">Zonas e Riscos</button>
+            <button class="view-mode-btn" data-view="structure">Estrutura e Cortes</button>
+          </div>
+          <div id="vehicle-state-readout" class="vehicle-readout">Postura: Sobre Rodas · Habitáculo Monitorado</div>
+        </div>
 
-        <svg id="scene-svg" viewBox="0 0 900 500" preserveAspectRatio="xMidYMid meet" class="scene-svg">
-          <defs>
-            <linearGradient id="roadDayGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#475569" />
-              <stop offset="50%" stop-color="#64748b" />
-              <stop offset="100%" stop-color="#475569" />
-            </linearGradient>
-            <linearGradient id="carBrightBody" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#f8fafc" />
-              <stop offset="55%" stop-color="#cbd5e1" />
-              <stop offset="100%" stop-color="#94a3b8" />
-            </linearGradient>
-            <linearGradient id="glassBright" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.85" />
-              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.55" />
-            </linearGradient>
-          </defs>
+        <div id="scene-stage" class="scene-stage">
+          <svg id="scene-svg" viewBox="0 0 900 500" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="asphalt-grain" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="4" cy="6" r="1" fill="#94a3b8" opacity="0.25" />
+                <circle cx="17" cy="15" r="1.2" fill="#cbd5e1" opacity="0.22" />
+                <circle cx="11" cy="21" r="0.8" fill="#64748b" opacity="0.2" />
+              </pattern>
+              <pattern id="hazard-stripes" width="16" height="16" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                <rect width="8" height="16" fill="#ea580c" opacity="0.22" />
+                <rect x="8" width="8" height="16" fill="#ffffff" opacity="0.12" />
+              </pattern>
+              <linearGradient id="body-paint" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f8fafc" />
+                <stop offset="55%" stop-color="#e2e8f0" />
+                <stop offset="100%" stop-color="#cbd5e1" />
+              </linearGradient>
+              <linearGradient id="glass-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.85" />
+                <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.55" />
+              </linearGradient>
+              <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.16" />
+              </filter>
+            </defs>
 
-          <!-- Margens claras e pista -->
-          <rect width="900" height="500" fill="#cbd5e1" />
-          <rect x="0" y="18" width="900" height="26" fill="#4ade80" />
-          <rect x="0" y="456" width="900" height="26" fill="#4ade80" />
-          <rect x="0" y="44" width="900" height="412" fill="url(#roadDayGrad)" />
+            <!-- Solo, pista e bordas -->
+            <rect x="0" y="0" width="900" height="500" fill="#e2e8f0" />
+            <rect x="0" y="0" width="900" height="42" fill="#4ade80" opacity="0.55" />
+            <rect x="0" y="458" width="900" height="42" fill="#4ade80" opacity="0.55" />
+            <rect x="0" y="42" width="900" height="416" fill="#64748b" />
+            <rect x="0" y="42" width="900" height="416" fill="url(#asphalt-grain)" />
+            <line x1="0" y1="250" x2="900" y2="250" stroke="#f8fafc" stroke-width="4" stroke-dasharray="28 22" opacity="0.7" />
 
-          <!-- Faixas da rodovia -->
-          <line x1="0" y1="56" x2="900" y2="56" stroke="#f8fafc" stroke-width="3.5" />
-          <line x1="0" y1="444" x2="900" y2="444" stroke="#f8fafc" stroke-width="3.5" />
-          <line x1="0" y1="250" x2="900" y2="250" stroke="#fde047" stroke-width="4" stroke-dasharray="28 18" />
+            <!-- Camada de Zonas (Morna 10m, Quente 5m, Palco FEAs, Linha de Combate, Cones) -->
+            <g id="zones-layer"></g>
 
-          <!-- Camada de efeitos: zonas quente/morna, cones, palco de materiais, espuma, escoras -->
-          <g id="effects-layer"></g>
+            <!-- Camada de Efeitos no Solo (Vazamento/Espuma LGE, Riscos Revelados) -->
+            <g id="effects-layer"></g>
 
-          <!-- Viatura ABTR-04 em Posição de Sacrifício -->
-          <g transform="translate(34, 170) rotate(-14 82 45)">
-            <rect x="4" y="8" width="166" height="78" rx="12" fill="#1e293b" fill-opacity="0.35" />
-            <rect x="0" y="0" width="166" height="78" rx="11" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" />
-            <rect x="8" y="34" width="150" height="10" fill="#fde047" />
-            <rect x="118" y="7" width="40" height="64" rx="7" fill="#1e293b" stroke="#f8fafc" stroke-width="1.5" />
-            <circle cx="112" cy="15" r="6" fill="#ffedd5" class="beacon-blink" />
-            <circle cx="112" cy="63" r="6" fill="#38bdf8" class="beacon-blink" />
-            <text x="60" y="25" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">ABTR-04</text>
-          </g>
+            <!-- Camada Principal: Anatomia Completa e Estado Real do Veículo -->
+            <g id="vehicle-layer"></g>
 
-          <!-- VEÍCULO ACIDENTADO -->
-          <g id="vehicle-root" transform="translate(370, 145)">
-            <ellipse cx="180" cy="112" rx="196" ry="118" fill="#0f172a" fill-opacity="0.32" />
+            <!-- Camada de Estabilização, Cortes, Peel & Peek e Extração -->
+            <g id="modifications-layer"></g>
 
-            <!-- Pneus -->
-            <g id="veh-wheels">
-              <rect x="242" y="-12" width="56" height="22" rx="6" fill="#1e293b" stroke="#f8fafc" stroke-width="1.8" />
-              <rect x="242" y="196" width="56" height="22" rx="6" fill="#1e293b" stroke="#f8fafc" stroke-width="1.8" />
-              <rect x="56" y="-12" width="56" height="22" rx="6" fill="#1e293b" stroke="#f8fafc" stroke-width="1.8" />
-              <rect x="56" y="196" width="56" height="22" rx="6" fill="#1e293b" stroke="#f8fafc" stroke-width="1.8" />
-            </g>
+            <!-- Camada de Marcadores de Risco do Dimensionamento 360° -->
+            <g id="hazards-layer"></g>
 
-            <!-- Carroceria -->
-            <path d="M 18 16 Q 18 0 38 0 L 306 0 Q 338 0 348 28 L 356 68 L 356 138 L 348 178 Q 338 206 306 206 L 38 206 Q 18 206 18 190 Z" fill="url(#carBrightBody)" stroke="#1e293b" stroke-width="2.5" />
+            <!-- Camada de Hotspots Interativos das 6 Fases e Peças -->
+            <g id="hotspots-layer"></g>
+          </svg>
 
-            <!-- Vincos do Capô e Grade -->
-            <line x1="258" y1="44" x2="338" y2="44" stroke="#64748b" stroke-width="2" />
-            <line x1="258" y1="162" x2="338" y2="162" stroke="#64748b" stroke-width="2" />
-            <rect x="345" y="58" width="9" height="90" rx="4" fill="#1e293b" />
-            <path d="M 326 10 L 346 22 L 342 44 L 322 34 Z" fill="#fde047" stroke="#1e293b" stroke-width="1" />
-            <path d="M 326 196 L 346 184 L 342 162 L 322 172 Z" fill="#fde047" stroke="#1e293b" stroke-width="1" />
+          <!-- Cartão de Inspeção Rápida ao tocar/clicar numa parte do carro ou zona -->
+          <div id="inspection-card" class="inspection-card" aria-live="polite">
+            <div class="inspection-top">
+              <strong id="inspection-title">Inspeção do Veículo</strong>
+              <button id="btn-close-inspection" class="inspection-close" aria-label="Fechar inspeção">×</button>
+            </div>
+            <p id="inspection-desc">Toque em qualquer parte do veículo (frente, teto, portas, colunas, assoalho ou zona) para ver seu estado atual e a ação SAVER associada.</p>
+          </div>
+        </div>
 
-            <!-- Para-brisa -->
-            <polygon id="veh-windshield" points="224,22 258,38 258,168 224,184" fill="url(#glassBright)" stroke="#0284c7" stroke-width="1.8" />
-
-            <!-- Teto e Habitáculo -->
-            <rect id="veh-roof" x="88" y="24" width="138" height="158" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2" />
-            <rect x="104" y="38" width="106" height="130" rx="8" fill="#334155" />
-
-            <!-- Vidro Traseiro -->
-            <polygon points="56,34 88,26 88,180 56,172" fill="url(#glassBright)" stroke="#0284c7" stroke-width="1.8" />
-
-            <!-- Vítima -->
-            <g transform="translate(158, 66)">
-              <rect x="-12" y="-14" width="38" height="28" rx="6" fill="#64748b" />
-              <ellipse cx="6" cy="0" rx="14" ry="18" fill="#ef4444" fill-opacity="0.45" stroke="#ffffff" stroke-width="2" />
-              <circle cx="14" cy="0" r="8" fill="#fee2e2" stroke="#991b1b" stroke-width="1.5" />
-            </g>
-
-            <!-- HOTSPOTS DAS FASES SAVER -->
-            <g class="hotspot" data-zone="phase2" transform="translate(64, 103)">
-              <circle r="17" class="hs-ring" />
-              <circle r="7.5" class="hs-dot" />
-            </g>
-
-            <g class="hotspot" data-zone="phase4" transform="translate(158, 103)">
-              <circle r="17" class="hs-ring" />
-              <circle r="7.5" class="hs-dot" />
-            </g>
-
-            <g class="hotspot" data-zone="phase5" transform="translate(158, 14)">
-              <circle r="15" class="hs-ring" />
-              <circle r="6.5" class="hs-dot" />
-            </g>
-
-            <g class="hotspot" data-zone="phase6" transform="translate(240, 103)">
-              <circle r="15" class="hs-ring" />
-              <circle r="6.5" class="hs-dot" />
-            </g>
-
-            <g class="hotspot" data-zone="phase3" transform="translate(302, 103)">
-              <circle r="17" class="hs-ring" />
-              <circle r="7.5" class="hs-dot" />
-            </g>
-          </g>
-
-          <!-- Camada de Riscos Revelados pelo 360° -->
-          <g id="hazards-layer"></g>
-
-          <!-- Hotspot 1ª Fase -->
-          <g class="hotspot" data-zone="phase1" transform="translate(245, 92)">
-            <circle r="19" class="hs-ring" />
-            <circle r="8.5" class="hs-dot" />
-            <text x="26" y="4" fill="#ffffff" font-size="12" font-weight="800" stroke="#0f172a" stroke-width="3" paint-order="stroke">1ª FASE: 360° &amp; RISCOS</text>
-          </g>
-        </svg>
-
-        <div id="crew-bar" class="crew-dock"></div>
+        <!-- Barra da Guarnição ABTR -->
+        <div id="crew-bar" class="crew-bar"></div>
       </div>
 
+      <!-- COLUNA DIREITA: PAINEL DE COMANDO (6 FASES + TICKER) -->
       <aside class="command-panel">
-        <div class="sector-tabs">
-          <button type="button" class="sector-tab active" data-zone="phase1">1ª Riscos</button>
-          <button type="button" class="sector-tab" data-zone="phase2">2ª Estab.</button>
-          <button type="button" class="sector-tab" data-zone="phase3">3ª Acesso</button>
-          <button type="button" class="sector-tab" data-zone="phase4">4ª APH</button>
-          <button type="button" class="sector-tab" data-zone="phase5">5ª Espaço</button>
-          <button type="button" class="sector-tab" data-zone="phase6">6ª Extração</button>
-        </div>
-
         <div class="panel-header">
-          <h2 id="drawer-title">1ª Fase — Reconhecimento e Riscos</h2>
-          <p id="drawer-status">Realize a verificação 360° para mapear riscos e definir as zonas de trabalho.</p>
+          <div>
+            <h2>Comando Operacional · SAVER</h2>
+            <p id="scenario-brief-text" class="panel-sub"></p>
+          </div>
         </div>
 
-        <div id="drawer-actions" class="action-list"></div>
+        <div id="phase-tabs" class="phase-tabs"></div>
 
-        <div class="status-ticker">
-          <span class="ticker-label">ÚLTIMO EVENTO:</span>
-          <span id="last-event-text">ABTR-04 estacionada em posição de sacrifício.</span>
+        <div id="phase-context-banner" class="phase-context-banner"></div>
+
+        <div id="actions-list" class="actions-list"></div>
+
+        <div class="event-ticker-box">
+          <div class="ticker-label">Último Registro</div>
+          <div id="event-ticker" class="event-ticker">Aguardando reconhecimento 360° da cena...</div>
         </div>
       </aside>
     </main>
   </section>
 
-  <!-- MODAL TROCA DE CENÁRIO -->
-  <div id="modal-scenarios" class="modal-overlay hidden">
-    <div class="modal-box">
-      <div class="modal-head">
-        <strong>Selecionar Ocorrência</strong>
-        <button id="btn-close-modal" type="button" class="btn-chip">Fechar</button>
-      </div>
-      <div id="modal-scenario-list" class="modal-list"></div>
-    </div>
-  </div>
-
-  <!-- TELA 3: DEBRIEFING & GABARITO DOUTRINÁRIO -->
+  <!-- TELA 3: DEBRIEF E GABARITO EXPLICATIVO -->
   <section id="screen-debrief" class="screen">
-    <div class="debrief-card">
-      <span class="badge">AUDITORIA E GABARITO — POP-SAR-3201.1</span>
-      <h2 id="debrief-score">0 / 1000 pts</h2>
-      <p id="debrief-rank">Classificação: --</p>
+    <div class="debrief-shell">
+      <div class="debrief-header">
+        <div>
+          <span class="badge badge-blue">AVALIAÇÃO PRÁTICA · POP-SAR-3201.1</span>
+          <h1 id="debrief-title">Relatório da Operação</h1>
+          <p id="debrief-subtitle" class="muted"></p>
+        </div>
+        <div class="debrief-total-box">
+          <span class="muted">Pontuação Final</span>
+          <strong id="debrief-total-score" class="mono">0 / 1000</strong>
+          <span id="debrief-grade-badge" class="grade-pill">—</span>
+        </div>
+      </div>
 
       <div id="debrief-pillars" class="pillars-grid"></div>
 
-      <!-- Bloco de Gabarito Explicativo (Por que não tirou 1000?) -->
-      <div id="debrief-gabarito-box" class="gabarito-box">
-        <h3 id="debrief-gabarito-title">Gabarito Explicativo — Motivos da Perda de Pontuação</h3>
-        <div id="debrief-gabarito-list" class="gabarito-list"></div>
+      <!-- Gabarito Explicativo (exibido quando pontuação < 1000 ou houver desvios/omissões) -->
+      <div id="debrief-gabarito-box" class="gabarito-box"></div>
+
+      <div class="debrief-two-col">
+        <div id="debrief-ideal-box" class="ideal-sequence-box"></div>
+        <div class="timeline-box">
+          <h3>Linha do Tempo Operacional</h3>
+          <div id="debrief-timeline" class="timeline-list"></div>
+        </div>
       </div>
 
-      <div class="ideal-sequence-box">
-        <h3>Sequência Ideal (Gabarito POP-SAR-3201.1 / SAVER)</h3>
-        <ol id="debrief-ideal-steps" class="log-list"></ol>
-      </div>
-
-      <h3>Sua Linha do Tempo na Ocorrência</h3>
-      <ul id="debrief-log" class="log-list"></ul>
-
-      <div class="menu-footer">
-        <button id="btn-retry" type="button" class="btn btn-primary">Refazer Cenário</button>
-        <button id="btn-back-menu" type="button" class="btn btn-secondary">Voltar ao Menu</button>
+      <div class="debrief-actions">
+        <button id="btn-debrief-retry" class="btn btn-primary">Refazer Cenário</button>
+        <button id="btn-debrief-scenarios" class="btn btn-secondary">Trocar Cenário</button>
+        <button id="btn-debrief-quiz" class="btn btn-secondary">Ir ao Banco de Questões</button>
+        <button id="btn-debrief-menu" class="btn btn-chip">Menu Principal</button>
       </div>
     </div>
   </section>
 
-  <!-- TELA 4: BANCO DE QUESTÕES -->
+  <!-- TELA 4: BANCO DOUTRINÁRIO (32 QUESTÕES) -->
   <section id="screen-quiz" class="screen">
-    <div class="menu-wrap">
-      <header class="hud-top">
-        <button id="btn-quiz-back" type="button" class="btn-chip">Voltar</button>
-        <strong>Banco de Questões — POP-SAR-3201.1 &amp; CONASV</strong>
-        <span id="quiz-progress" class="pill-time">1 / 32</span>
+    <div class="quiz-shell">
+      <header class="quiz-header">
+        <div>
+          <span class="badge badge-red">BANCO DOUTRINÁRIO · SAVER / CONASV</span>
+          <h1>Questões de Salvamento Veicular</h1>
+        </div>
+        <div class="quiz-stats">
+          <span id="quiz-score-badge" class="badge badge-green">Acertos: 0 / 0</span>
+          <button id="btn-quiz-back-menu" class="btn btn-chip">Voltar ao Menu</button>
+        </div>
       </header>
 
-      <div class="quiz-filters">
-        <button type="button" class="btn-chip filter-btn active" data-level="Todos">Todos (32)</button>
-        <button type="button" class="btn-chip filter-btn" data-level="Básico">Básico</button>
-        <button type="button" class="btn-chip filter-btn" data-level="Intermediário">Intermediário</button>
-        <button type="button" class="btn-chip filter-btn" data-level="Avançado">Avançado</button>
-        <button type="button" class="btn-chip filter-btn" data-level="Especialista">Especialista</button>
-      </div>
-
-      <div id="quiz-container" class="quiz-card"></div>
+      <div id="quiz-level-filters" class="quiz-filters"></div>
+      <div id="quiz-container" class="quiz-container"></div>
     </div>
   </section>
+
+  <!-- MODAL DE TROCA DE CENÁRIO -->
+  <div id="modal-scenarios" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Selecionar Cenário</h2>
+        <button id="btn-close-modal" class="btn btn-chip">Fechar</button>
+      </div>
+      <div id="modal-scenarios-list" class="scenario-cards"></div>
+    </div>
+  </div>
 
   <script src="js/audio.js"></script>
   <script src="js/scenarios.js"></script>
